@@ -23,6 +23,7 @@ const notificationSchema = new mongoose.Schema(
         "QUOTATION_SUBMITTED",
         "QUOTATION_DECLINED",
         "RFQ_AWARDED",
+        "RFQ_NOT_SELECTED",
         "RFQ_CANCELLED",
         "MANUFACTURER_APPROVED",
         "MANUFACTURER_REJECTED",

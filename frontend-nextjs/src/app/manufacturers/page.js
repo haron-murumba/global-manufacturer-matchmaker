@@ -28,6 +28,10 @@ const initialForm = {
   materials: "",
   capabilities: "",
   productCategories: "",
+  materialGrades: "",
+  applicationExperience: "",
+  packagingCapabilities: "",
+  supportedMarkets: "",
   notes: "",
 };
 
@@ -84,6 +88,10 @@ export default function ManufacturersPage() {
         "materials",
         "capabilities",
         "productCategories",
+        "materialGrades",
+        "applicationExperience",
+        "packagingCapabilities",
+        "supportedMarkets",
       ].forEach((field) => {
         const values = form[field]
           .split(",")
@@ -186,6 +194,10 @@ export default function ManufacturersPage() {
               ["manufacturingProcesses", "Manufacturing Processes (comma separated)", true],
               ["materials", "Materials (comma separated)", true],
               ["capabilities", "Capabilities (comma separated)", false],
+              ["materialGrades", "Exact Material Grades (comma separated)", false],
+              ["applicationExperience", "Product Application Experience (comma separated)", false],
+              ["packagingCapabilities", "Packaging Capabilities (comma separated)", false],
+              ["supportedMarkets", "Markets Served (comma separated)", false],
             ].map(([name, label, required]) => (
               <label key={name} className="manufacturer-field">
                 <span>{label}</span>
@@ -280,6 +292,35 @@ export default function ManufacturersPage() {
                 </label>
               ))}
             </div>
+
+            <div className="manufacturer-form-grid">
+              <label className="manufacturer-field">
+                <span>Capability Evidence Type</span>
+                <select name="capabilityType" defaultValue="">
+                  <option value="">Select the capability being evidenced</option>
+                  <option value="Material Grade">Material Grade</option>
+                  <option value="Manufacturing Process">Manufacturing Process</option>
+                  <option value="Application Experience">Application Experience</option>
+                  <option value="Packaging Capability">Packaging Capability</option>
+                  <option value="Supported Market">Supported Market</option>
+                </select>
+              </label>
+
+              <label className="manufacturer-field">
+                <span>Specific Capability Supported by the Document</span>
+                <input
+                  type="text"
+                  name="capabilityValue"
+                  placeholder="e.g. Food-grade polypropylene (PP)"
+                />
+              </label>
+            </div>
+
+            <p className="text-sm text-slate-400">
+              These details apply to the Manufacturing Capability Evidence
+              document. Uploading evidence does not automatically verify a
+              capability; it must be reviewed separately.
+            </p>
           </div>
 
           <button className="primary-button" disabled={saving} type="submit">

@@ -7,6 +7,9 @@ import Link from "next/link";
 import {
   getSupplierRFQs,
   submitSupplierQuotation,
+  getSupplierNotifications,
+  markSupplierNotificationRead,
+  markAllSupplierNotificationsRead,
 } from "@/lib/api";
 
 export default function SupplierRFQPage() {
@@ -19,6 +22,11 @@ export default function SupplierRFQPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  const [notifications, setNotifications] = useState([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notificationLoading, setNotificationLoading] = useState(false);
+  const [notificationError, setNotificationError] = useState("");
 
   const [form, setForm] = useState({
     unitPrice: "",
@@ -43,6 +51,23 @@ export default function SupplierRFQPage() {
     }
   }, []);
 
+  const loadNotifications = useCallback(async (token) => {
+    setNotificationLoading(true);
+    setNotificationError("");
+
+    try {
+      const result = await getSupplierNotifications(token);
+      setNotifications(result.notifications || []);
+      setUnreadCount(result.unreadCount || 0);
+    } catch (err) {
+      setNotificationError(
+        err.message || "Unable to load supplier notifications."
+      );
+    } finally {
+      setNotificationLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     const token = localStorage.getItem("manufacturerToken");
 
@@ -63,8 +88,58 @@ export default function SupplierRFQPage() {
       }
 
       loadRFQs(token);
+      loadNotifications(token);
     });
-  }, [router, loadRFQs]);
+  }, [router, loadRFQs, loadNotifications]);
+
+  async function handleMarkNotificationRead(notificationId) {
+    const token = localStorage.getItem("manufacturerToken");
+    if (!token) return;
+
+    try {
+      await markSupplierNotificationRead(notificationId, token);
+
+      const wasUnread = notifications.some(
+        (item) => item._id === notificationId && !item.isRead
+      );
+
+      setNotifications((current) =>
+        current.map((item) =>
+          item._id === notificationId
+            ? { ...item, isRead: true }
+            : item
+        )
+      );
+
+      if (wasUnread) {
+        setUnreadCount((current) => Math.max(0, current - 1));
+      }
+
+      setNotificationError("");
+    } catch (err) {
+      setNotificationError(
+        err.message || "Unable to mark notification as read."
+      );
+    }
+  }
+
+  async function handleMarkAllNotificationsRead() {
+    const token = localStorage.getItem("manufacturerToken");
+    if (!token || unreadCount === 0) return;
+
+    try {
+      await markAllSupplierNotificationsRead(token);
+      setNotifications((current) =>
+        current.map((item) => ({ ...item, isRead: true }))
+      );
+      setUnreadCount(0);
+      setNotificationError("");
+    } catch (err) {
+      setNotificationError(
+        err.message || "Unable to update supplier notifications."
+      );
+    }
+  }
 
   function logout() {
     localStorage.removeItem("manufacturerToken");
@@ -235,6 +310,116 @@ export default function SupplierRFQPage() {
           </div>
         )}
 
+        <section className="mb-8 rounded-xl border border-slate-800 bg-slate-900 p-5 sm:p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-semibold">Notifications</h2>
+                {unreadCount > 0 && (
+                  <span className="rounded-full bg-blue-600/20 px-2.5 py-1 text-xs font-semibold text-blue-300">
+                    {unreadCount} unread
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-sm text-slate-400">
+                Updates about RFQ invitations and quotation outcomes.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const token = localStorage.getItem("manufacturerToken");
+                  if (token) loadNotifications(token);
+                }}
+                disabled={notificationLoading}
+                className="rounded-lg border border-slate-700 px-3 py-2 text-sm hover:bg-slate-800 disabled:opacity-50"
+              >
+                {notificationLoading ? "Refreshing..." : "Refresh"}
+              </button>
+
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleMarkAllNotificationsRead}
+                  className="rounded-lg border border-blue-800 px-3 py-2 text-sm text-blue-300 hover:bg-blue-950"
+                >
+                  Mark all as read
+                </button>
+              )}
+            </div>
+          </div>
+
+          {notificationError && (
+            <p className="mb-4 rounded-lg border border-red-800 bg-red-950/60 p-3 text-sm text-red-300">
+              {notificationError}
+            </p>
+          )}
+
+          {notificationLoading && notifications.length === 0 ? (
+            <p className="py-5 text-center text-sm text-slate-400">
+              Loading notifications...
+            </p>
+          ) : notifications.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-slate-700 py-7 text-center">
+              <p className="text-sm text-slate-300">You're all caught up.</p>
+              <p className="mt-1 text-xs text-slate-500">
+                Supplier updates will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {notifications.map((notification) => (
+                <article
+                  key={notification._id}
+                  className={`rounded-lg border p-4 ${
+                    notification.isRead
+                      ? "border-slate-800 bg-slate-950/50"
+                      : "border-blue-900/70 bg-blue-950/20"
+                  }`}
+                >
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-semibold text-slate-100">
+                          {notification.title || "Supplier update"}
+                        </h3>
+                        {!notification.isRead && (
+                          <span className="rounded-full bg-blue-600/20 px-2 py-0.5 text-xs text-blue-300">
+                            New
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-300">
+                        {notification.message}
+                      </p>
+                      <p className="mt-2 text-xs text-slate-500">
+                        {notification.createdAt &&
+                          !Number.isNaN(new Date(notification.createdAt).getTime())
+                          ? new Date(notification.createdAt).toLocaleString()
+                          : "Date unavailable"}
+                      </p>
+                    </div>
+
+                    {!notification.isRead && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleMarkNotificationRead(notification._id)
+                        }
+                        className="shrink-0 self-start rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
+                      >
+                        Mark as read
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
         <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 sm:p-5">
             <p className="text-sm text-slate-400">Pending responses</p>
@@ -364,11 +549,73 @@ export default function SupplierRFQPage() {
                       </div>
                     </div>
 
-                    {rfq.deliveryLocation && (
-                      <p className="mt-4 text-sm text-slate-400">
-                        Delivery location: {rfq.deliveryLocation}
-                      </p>
-                    )}
+                    <div className="mt-5 rounded-xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5">
+                      <div className="mb-4">
+                        <h4 className="text-sm font-semibold text-slate-200">
+                          Product Requirements
+                        </h4>
+                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                          Review these requirements carefully before preparing your quotation.
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">Intended use</p>
+                          <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">
+                            {rfq.intendedUse?.trim() || "Not specified"}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">Material grade</p>
+                          <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">
+                            {rfq.materialGrade?.trim() || "Not specified"}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">Packaging requirements</p>
+                          <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">
+                            {rfq.packagingRequirements?.trim() || "Not specified"}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">Target market</p>
+                          <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">
+                            {rfq.targetMarket?.trim() || "Not specified"}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">Finished-goods delivery location</p>
+                          <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">
+                            {rfq.deliveryLocation?.trim() || "Not specified"}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="text-xs font-medium text-slate-500">Required delivery date</p>
+                          <p className="mt-1 text-slate-200">
+                            {rfq.requiredDeliveryDate
+                              ? new Date(rfq.requiredDeliveryDate).toLocaleDateString()
+                              : "Not specified"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {rfq.specifications?.trim() && (
+                        <div className="mt-4 border-t border-slate-800 pt-4">
+                          <p className="text-xs font-medium text-slate-500">
+                            Additional specifications
+                          </p>
+                          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-slate-200">
+                            {rfq.specifications}
+                          </p>
+                        </div>
+                      )}
+                    </div>
 
                     {rfq.isAwarded && (
                       <div className="mt-5 rounded-lg border border-slate-700 bg-slate-900 p-4">

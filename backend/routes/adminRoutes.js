@@ -188,6 +188,105 @@ router.get(
   }
 );
 
+// PATCH: Review an individual manufacturing capability evidence document
+router.patch(
+  '/manufacturers/:id/verification-documents/:documentIndex/review',
+  adminAuth,
+  async (req, res) => {
+    try {
+      const { decision, reviewNotes } = req.body;
+      const { id, documentIndex } = req.params;
+
+      if (!['Verified', 'Rejected'].includes(decision)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Decision must be Verified or Rejected.',
+        });
+      }
+
+      if (decision === 'Rejected' && !reviewNotes?.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: 'Review notes are required when rejecting capability evidence.',
+        });
+      }
+
+      if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid manufacturer ID.',
+        });
+      }
+
+      const index = Number(documentIndex);
+
+      if (!Number.isInteger(index) || index < 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid verification document index.',
+        });
+      }
+
+      const manufacturer = await Manufacturer.findById(id);
+
+      if (!manufacturer) {
+        return res.status(404).json({
+          success: false,
+          message: 'Manufacturer not found.',
+        });
+      }
+
+      const document = manufacturer.verificationDocuments[index];
+
+      if (!document) {
+        return res.status(404).json({
+          success: false,
+          message: 'Verification document not found.',
+        });
+      }
+
+      if (
+        document.documentType !== 'Manufacturing Capability Evidence' ||
+        !document.capabilityType ||
+        !document.capabilityValue
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: 'This document is not associated with a valid capability claim.',
+        });
+      }
+
+      document.reviewStatus = decision;
+      document.reviewedBy = req.admin.email;
+      document.reviewedAt = new Date();
+      document.reviewNotes = reviewNotes?.trim() || '';
+
+      await manufacturer.save();
+
+      return res.status(200).json({
+        success: true,
+        message: `Capability evidence ${decision.toLowerCase()} successfully.`,
+        document: {
+          documentType: document.documentType,
+          capabilityType: document.capabilityType,
+          capabilityValue: document.capabilityValue,
+          reviewStatus: document.reviewStatus,
+          reviewedBy: document.reviewedBy,
+          reviewedAt: document.reviewedAt,
+          reviewNotes: document.reviewNotes,
+        },
+      });
+    } catch (error) {
+      console.error('Capability evidence review failed:', error);
+
+      return res.status(500).json({
+        success: false,
+        message: 'Capability evidence review failed.',
+      });
+    }
+  }
+);
+
 // GET: View verified manufacturers who have not activated their accounts
 router.get('/manufacturers/awaiting-activation', adminAuth, async (req, res) => {
   try {

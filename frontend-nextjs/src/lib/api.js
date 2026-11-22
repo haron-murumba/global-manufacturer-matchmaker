@@ -139,6 +139,27 @@ export const reviewManufacturer = (
     }),
   });
 
+export const reviewManufacturerCapabilityEvidence = (
+  manufacturerId,
+  documentIndex,
+  decision,
+  token,
+  reviewNotes = ""
+) =>
+  apiRequest(
+    `/api/admin/manufacturers/${manufacturerId}/verification-documents/${documentIndex}/review`,
+    {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        decision,
+        reviewNotes,
+      }),
+    }
+  );
+
 // RFQ management
 export const getRFQs = (token) =>
   apiRequest("/api/rfqs", {
@@ -240,7 +261,31 @@ export const submitSupplierQuotation = (
     }
   );
 
-  // Generate a manufacturer activation token (administrator only)
+  // Supplier notifications
+export const getSupplierNotifications = (token) =>
+  apiRequest("/api/notifications", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+export const markSupplierNotificationRead = (notificationId, token) =>
+  apiRequest(`/api/notifications/${notificationId}/read`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+export const markAllSupplierNotificationsRead = (token) =>
+  apiRequest("/api/notifications/read-all", {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+// Generate a manufacturer activation token (administrator only)
 export const generateManufacturerActivationToken = (manufacturerId, token) =>
   apiRequest(`/api/admin/manufacturers/${manufacturerId}/activation-token`, {
     method: "POST",

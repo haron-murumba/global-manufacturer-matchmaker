@@ -430,6 +430,8 @@ router.post(
         minimumOrderQuantity,
         smallOrderResponsiveness,
         notes,
+        capabilityType,
+        capabilityValue,
       } = req.body;
 
       if (!companyName?.trim() || !country?.trim() || !contactEmail?.trim()) {
@@ -448,6 +450,37 @@ router.post(
         return res.status(400).json({
           success: false,
           message: 'Upload at least one supporting verification document.',
+        });
+      }
+
+      const hasCapabilityEvidence = files.some(
+        ({ fieldName }) => fieldName === 'capabilityEvidence'
+      );
+
+      const allowedCapabilityTypes = [
+        'Material Grade',
+        'Manufacturing Process',
+        'Application Experience',
+        'Packaging Capability',
+        'Supported Market',
+      ];
+
+      if (hasCapabilityEvidence) {
+        if (
+          !allowedCapabilityTypes.includes(capabilityType) ||
+          !capabilityValue?.trim()
+        ) {
+          return res.status(400).json({
+            success: false,
+            message:
+              'Capability evidence requires a valid capability type and specific capability value.',
+          });
+        }
+      } else if (capabilityType || capabilityValue?.trim()) {
+        return res.status(400).json({
+          success: false,
+          message:
+            'Upload the Manufacturing Capability Evidence document to submit capability evidence details.',
         });
       }
 
@@ -476,6 +509,15 @@ router.post(
 
         verificationDocuments.push({
           documentType: evidenceDocumentTypes[fieldName],
+          ...(fieldName === 'capabilityEvidence'
+            ? {
+                capabilityType,
+                capabilityValue: capabilityValue.trim(),
+                reviewStatus: 'Pending',
+              }
+            : {
+                reviewStatus: 'Not Applicable',
+              }),
           originalFilename: file.originalname,
           publicId: result.public_id,
           resourceType: 'raw',
@@ -496,6 +538,10 @@ router.post(
         ),
         materials: parseManufacturerArray(req.body.materials),
         productCategories: parseManufacturerArray(req.body.productCategories),
+        materialGrades: parseManufacturerArray(req.body.materialGrades),
+        applicationExperience: parseManufacturerArray(req.body.applicationExperience),
+        packagingCapabilities: parseManufacturerArray(req.body.packagingCapabilities),
+        supportedMarkets: parseManufacturerArray(req.body.supportedMarkets),
         minimumOrderQuantity: parsedMOQ,
         smallOrderResponsiveness: smallOrderResponsiveness || 'Unknown',
         notes: notes?.trim() || '',
@@ -514,6 +560,9 @@ router.post(
           verificationDocuments: manufacturer.verificationDocuments.map(
             (document) => ({
               documentType: document.documentType,
+              capabilityType: document.capabilityType,
+              capabilityValue: document.capabilityValue,
+              reviewStatus: document.reviewStatus,
               originalFilename: document.originalFilename,
               uploadedAt: document.uploadedAt,
             })

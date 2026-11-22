@@ -258,7 +258,12 @@ router.post("/", adminAuth, async (req, res) => {
       quantity: qty,
       material: project.material,
       process: project.process,
-      deliveryLocation,
+      intendedUse: project.intendedUse || "",
+      materialGrade: project.materialGrade || "",
+      packagingRequirements: project.packagingRequirements || "",
+      targetMarket: project.targetMarket || "",
+      deliveryLocation: project.deliveryLocation || deliveryLocation || "",
+      requiredDeliveryDate: project.requiredDeliveryDate || null,
       deliveryDeadline: deliveryDeadline || undefined,
       quotationDeadline: quotationDeadline || undefined,
       specifications,
@@ -471,7 +476,12 @@ router.post("/customer", customerAuth, async (req, res) => {
       currency: rfqCurrency,
       material: project.material,
       process: project.process,
-      deliveryLocation,
+      intendedUse: project.intendedUse || "",
+      materialGrade: project.materialGrade || "",
+      packagingRequirements: project.packagingRequirements || "",
+      targetMarket: project.targetMarket || "",
+      deliveryLocation: project.deliveryLocation || deliveryLocation || "",
+      requiredDeliveryDate: project.requiredDeliveryDate || null,
       deliveryDeadline: deliveryDeadline || undefined,
       quotationDeadline: quotationDeadline || undefined,
       specifications,
@@ -610,6 +620,12 @@ router.get('/supplier/my-rfqs', manufacturerAuth, async (req, res) => {
         material: rfq.material,
         process: rfq.process,
         deliveryLocation: rfq.deliveryLocation,
+        intendedUse: rfq.intendedUse || "",
+        materialGrade: rfq.materialGrade || "",
+        packagingRequirements: rfq.packagingRequirements || "",
+        targetMarket: rfq.targetMarket || "",
+        requiredDeliveryDate: rfq.requiredDeliveryDate || null,
+        specifications: rfq.specifications || "",
         deliveryDeadline: rfq.deliveryDeadline,
         quotationDeadline: rfq.quotationDeadline,
         status: rfq.status,
@@ -1071,6 +1087,43 @@ router.patch("/customer/:rfqId/award", customerAuth, async (req, res) => {
         notificationError.message
       );
     }
+
+    // Notify other suppliers who submitted quotations but were not selected.
+    const otherSubmittedSupplierIds = [
+      ...new Set(
+        awardedRFQ.quotations
+          .filter(
+            (quotation) =>
+              quotation.status === "Submitted" &&
+              quotation.manufacturer &&
+              quotation.manufacturer.toString() !== manufacturerId
+          )
+          .map((quotation) => quotation.manufacturer.toString())
+      ),
+    ];
+
+    const nonWinnerNotificationResults = await Promise.allSettled(
+      otherSubmittedSupplierIds.map((supplierId) =>
+        Notification.create({
+          recipientType: "Manufacturer",
+          recipient: supplierId,
+          type: "RFQ_NOT_SELECTED",
+          title: "RFQ Awarded to Another Supplier",
+          message: `The buyer has awarded "${awardedRFQ.title}" to another supplier. Thank you for submitting your quotation.`,
+          relatedRFQ: awardedRFQ._id,
+          relatedProject: awardedRFQ.project,
+        })
+      )
+    );
+
+    nonWinnerNotificationResults.forEach((result) => {
+      if (result.status === "rejected") {
+        console.error(
+          "Non-winning supplier notification failed:",
+          result.reason?.message || result.reason
+        );
+      }
+    });
 
     const populatedRFQ = await populateRFQ(
       RFQ.findById(awardedRFQ._id)

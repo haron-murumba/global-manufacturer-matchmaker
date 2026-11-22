@@ -14,6 +14,42 @@ const verificationDocumentSchema = new mongoose.Schema(
       required: true,
     },
 
+    capabilityType: {
+      type: String,
+      enum: [
+        'Material Grade',
+        'Manufacturing Process',
+        'Application Experience',
+        'Packaging Capability',
+        'Supported Market',
+      ],
+    },
+
+    capabilityValue: {
+      type: String,
+      trim: true,
+    },
+
+    reviewStatus: {
+      type: String,
+      enum: ['Not Applicable', 'Pending', 'Verified', 'Rejected'],
+      default: 'Not Applicable',
+    },
+
+    reviewedBy: {
+      type: String,
+      trim: true,
+    },
+
+    reviewedAt: {
+      type: Date,
+    },
+
+    reviewNotes: {
+      type: String,
+      trim: true,
+    },
+
     originalFilename: {
       type: String,
       required: true,
@@ -102,6 +138,15 @@ const manufacturerSchema = new mongoose.Schema(
     materials: [{ type: String }],
 
     productCategories: [{ type: String }],
+
+    // Additional manufacturer capabilities (initially self-reported)
+    materialGrades: [{ type: String }],
+
+    applicationExperience: [{ type: String }],
+
+    packagingCapabilities: [{ type: String }],
+
+    supportedMarkets: [{ type: String }],
 
     minimumOrderQuantity: {
       type: Number,

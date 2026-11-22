@@ -76,7 +76,38 @@ const rfqSchema = new mongoose.Schema(
     },
     material: String,
     process: String,
-    deliveryLocation: String,
+
+    // Product requirements copied from the confirmed customer project.
+    intendedUse: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    materialGrade: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    packagingRequirements: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    targetMarket: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    deliveryLocation: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    requiredDeliveryDate: {
+      type: Date,
+      default: null,
+    },
+
     deliveryDeadline: Date,
     quotationDeadline: Date,
     specifications: String,

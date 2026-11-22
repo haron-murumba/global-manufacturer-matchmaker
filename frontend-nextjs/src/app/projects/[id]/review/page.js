@@ -24,9 +24,15 @@ const initialForm = {
   productName: "",
   productCategories: [],
   description: "",
+  intendedUse: "",
   quantity: "",
   material: "",
+  materialGrade: "",
   process: "",
+  packagingRequirements: "",
+  targetMarket: "",
+  deliveryLocation: "",
+  requiredDeliveryDate: "",
   length: "",
   width: "",
   height: "",
@@ -116,9 +122,17 @@ export default function SpecificationReviewPage() {
                 ? [record.productCategory]
                 : [],
           description: record.description || "",
+          intendedUse: record.intendedUse || "",
           quantity: record.quantity ?? "",
           material: record.material || "",
+          materialGrade: record.materialGrade || "",
           process: record.process || "",
+          packagingRequirements: record.packagingRequirements || "",
+          targetMarket: record.targetMarket || "",
+          deliveryLocation: record.deliveryLocation || "",
+          requiredDeliveryDate: record.requiredDeliveryDate
+            ? new Date(record.requiredDeliveryDate).toISOString().slice(0, 10)
+            : "",
           length: dimensions.length ?? "",
           width: dimensions.width ?? "",
           height: dimensions.height ?? "",
@@ -184,9 +198,15 @@ export default function SpecificationReviewPage() {
     data.append("productName", form.productName.trim());
     data.append("productCategories", JSON.stringify(form.productCategories));
     data.append("description", form.description.trim());
+    data.append("intendedUse", form.intendedUse.trim());
     data.append("quantity", form.quantity);
     data.append("material", form.material.trim());
+    data.append("materialGrade", form.materialGrade.trim());
     data.append("process", form.process.trim());
+    data.append("packagingRequirements", form.packagingRequirements.trim());
+    data.append("targetMarket", form.targetMarket.trim());
+    data.append("deliveryLocation", form.deliveryLocation.trim());
+    data.append("requiredDeliveryDate", form.requiredDeliveryDate);
 
     data.append("dimensions", JSON.stringify({
       length: form.length,
@@ -398,6 +418,8 @@ export default function SpecificationReviewPage() {
               </fieldset>
               {input("quantity", "Estimated quantity *", { type: "number", min: "1", step: "1" })}
               {input("material", "Preferred material", { placeholder: "If known, e.g. ABS plastic" })}
+              {input("materialGrade", "Material grade / specification", { placeholder: "e.g. Food-grade PP, 304 stainless steel" })}
+              {input("targetMarket", "Target market", { placeholder: "e.g. Retail consumers in Kenya" })}
               <label style={labelStyle}>
                 Manufacturing process
                 <select name="process" value={form.process} onChange={handleChange} style={fieldStyle}>
@@ -412,7 +434,11 @@ export default function SpecificationReviewPage() {
               </label>
             </div>
 
-            {textarea("description", "Product description *", "Describe the product, its intended use and any important features.")}
+            {textarea("description", "Product description *", "Describe the product and its important features.")}
+            {textarea("intendedUse", "Intended product use", "What will the product be used for? Who will use it?")}
+            {textarea("packagingRequirements", "Packaging requirements", "e.g. Individual retail boxes, bulk cartons or protective inserts")}
+            {textarea("deliveryLocation", "Finished-goods delivery location", "e.g. Nairobi, Kenya or Hamburg, Germany")}
+            {input("requiredDeliveryDate", "Required delivery date", { type: "date" })}
           </section>
 
           <section style={sectionStyle}>

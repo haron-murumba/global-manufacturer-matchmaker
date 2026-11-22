@@ -24,9 +24,15 @@ export default function CreateProjectPage() {
     productName: "",
     productCategories: [],
     description: "",
+    intendedUse: "",
     quantity: "",
     material: "",
+    materialGrade: "",
     process: "",
+    packagingRequirements: "",
+    targetMarket: "",
+    deliveryLocation: "",
+    requiredDeliveryDate: "",
     preferredRegion: "",
     preferredCountry: "",
   });
@@ -234,6 +240,32 @@ export default function CreateProjectPage() {
           </label>
 
           <label style={labelStyle}>
+            Intended Product Use
+            <textarea
+              style={{ ...inputStyle, resize: "vertical" }}
+              name="intendedUse"
+              value={formData.intendedUse}
+              onChange={handleChange}
+              placeholder="What will the product be used for? Who will use it?"
+              rows={3}
+            />
+            <small style={{ display: "block", color: "#94a3b8", marginTop: "7px", fontWeight: "400" }}>
+              Describe the application and operating environment, if known.
+            </small>
+          </label>
+
+          <label style={labelStyle}>
+            Target Market
+            <input
+              style={inputStyle}
+              name="targetMarket"
+              value={formData.targetMarket}
+              onChange={handleChange}
+              placeholder="e.g. Retail consumers in Kenya, industrial buyers in Europe"
+            />
+          </label>
+
+          <label style={labelStyle}>
             Estimated Quantity *
             <input
               style={inputStyle}
@@ -259,6 +291,20 @@ export default function CreateProjectPage() {
           </label>
 
           <label style={labelStyle}>
+            Material Grade / Specification
+            <input
+              style={inputStyle}
+              name="materialGrade"
+              value={formData.materialGrade}
+              onChange={handleChange}
+              placeholder="e.g. Food-grade PP, ABS grade, 304 stainless steel"
+            />
+            <small style={{ display: "block", color: "#94a3b8", marginTop: "7px", fontWeight: "400" }}>
+              Enter the exact grade where known. Leave blank if not specified.
+            </small>
+          </label>
+
+          <label style={labelStyle}>
             Manufacturing Process
             <select
               style={inputStyle}
@@ -274,6 +320,18 @@ export default function CreateProjectPage() {
               <option value="Die Casting">Die Casting</option>
               <option value="Not Sure">Not Sure</option>
             </select>
+          </label>
+
+          <label style={labelStyle}>
+            Packaging Requirements
+            <textarea
+              style={{ ...inputStyle, resize: "vertical" }}
+              name="packagingRequirements"
+              value={formData.packagingRequirements}
+              onChange={handleChange}
+              placeholder="e.g. Individual retail boxes, bulk cartons, protective inserts"
+              rows={3}
+            />
           </label>
 
           <label style={labelStyle}>
@@ -311,6 +369,34 @@ export default function CreateProjectPage() {
               fontWeight: "400",
             }}>
               Leave blank to consider manufacturers across the selected region.
+            </small>
+          </label>
+
+          <label style={labelStyle}>
+            Finished-Goods Delivery Location
+            <input
+              style={inputStyle}
+              name="deliveryLocation"
+              value={formData.deliveryLocation}
+              onChange={handleChange}
+              placeholder="e.g. Nairobi, Kenya or Hamburg, Germany"
+            />
+            <small style={{ display: "block", color: "#94a3b8", marginTop: "7px", fontWeight: "400" }}>
+              Where should the completed goods be delivered? This is different from the preferred supplier country.
+            </small>
+          </label>
+
+          <label style={labelStyle}>
+            Required Delivery Date
+            <input
+              style={inputStyle}
+              type="date"
+              name="requiredDeliveryDate"
+              value={formData.requiredDeliveryDate}
+              onChange={handleChange}
+            />
+            <small style={{ display: "block", color: "#94a3b8", marginTop: "7px", fontWeight: "400" }}>
+              Leave blank if your delivery date has not been decided.
             </small>
           </label>
 

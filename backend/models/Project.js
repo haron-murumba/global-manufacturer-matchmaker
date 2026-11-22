@@ -1,11 +1,10 @@
-
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const projectSchema = new mongoose.Schema(
   {
     customer: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Customer',
+      ref: "Customer",
       index: true,
     },
 
@@ -18,7 +17,7 @@ const projectSchema = new mongoose.Schema(
     productCategory: {
       type: String,
       trim: true,
-      default: '',
+      default: "",
     },
 
     productCategories: {
@@ -29,6 +28,13 @@ const projectSchema = new mongoose.Schema(
     description: {
       type: String,
       trim: true,
+      default: "",
+    },
+
+    intendedUse: {
+      type: String,
+      trim: true,
+      default: "",
     },
 
     quantity: {
@@ -40,31 +46,62 @@ const projectSchema = new mongoose.Schema(
     material: {
       type: String,
       trim: true,
+      default: "",
+    },
+
+    materialGrade: {
+      type: String,
+      trim: true,
+      default: "",
     },
 
     process: {
       type: String,
       trim: true,
+      default: "",
     },
 
     preferredRegion: {
       type: String,
       enum: [
-        '',
-        'Africa',
-        'Asia',
-        'Europe',
-        'North America',
-        'South America',
-        'Oceania',
+        "",
+        "Africa",
+        "Asia",
+        "Europe",
+        "North America",
+        "South America",
+        "Oceania",
       ],
-      default: '',
+      default: "",
     },
 
     preferredCountry: {
       type: String,
       trim: true,
-      default: '',
+      default: "",
+    },
+
+    targetMarket: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    deliveryLocation: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    requiredDeliveryDate: {
+      type: Date,
+      default: null,
+    },
+
+    packagingRequirements: {
+      type: String,
+      trim: true,
+      default: "",
     },
 
     dimensions: {
@@ -73,25 +110,25 @@ const projectSchema = new mongoose.Schema(
       height: { type: Number, min: 0 },
       unit: {
         type: String,
-        enum: ['', 'mm', 'cm', 'in'],
-        default: '',
+        enum: ["", "mm", "cm", "in"],
+        default: "",
       },
     },
 
     technicalRequirements: {
-      tolerances: { type: String, trim: true, default: '' },
-      surfaceFinish: { type: String, trim: true, default: '' },
-      standards: { type: String, trim: true, default: '' },
-      certifications: { type: String, trim: true, default: '' },
-      additionalRequirements: { type: String, trim: true, default: '' },
+      tolerances: { type: String, trim: true, default: "" },
+      surfaceFinish: { type: String, trim: true, default: "" },
+      standards: { type: String, trim: true, default: "" },
+      certifications: { type: String, trim: true, default: "" },
+      additionalRequirements: { type: String, trim: true, default: "" },
     },
 
     // Existing records retain the default Confirmed status for compatibility.
     // New customer projects explicitly start as Customer Review.
     specificationStatus: {
       type: String,
-      enum: ['Customer Review', 'Confirmed'],
-      default: 'Confirmed',
+      enum: ["Customer Review", "Confirmed"],
+      default: "Confirmed",
     },
 
     specificationsConfirmedAt: {
@@ -101,7 +138,7 @@ const projectSchema = new mongoose.Schema(
 
     specificationsConfirmedBy: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Customer',
+      ref: "Customer",
       default: null,
     },
 
@@ -114,8 +151,8 @@ const projectSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ['Draft', 'Processing', 'Ready for Matching', 'Completed'],
-      default: 'Draft',
+      enum: ["Draft", "Processing", "Ready for Matching", "Completed"],
+      default: "Draft",
     },
   },
   {
@@ -123,4 +160,4 @@ const projectSchema = new mongoose.Schema(
   }
 );
 
-module.exports = mongoose.model('Project', projectSchema);
+module.exports = mongoose.model("Project", projectSchema);

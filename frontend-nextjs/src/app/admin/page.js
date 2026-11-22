@@ -12,6 +12,7 @@ import {
   getProjects,
   getManufacturers,
   getRFQs,
+  reviewManufacturerCapabilityEvidence,
 } from "@/lib/api";
 
 
@@ -35,6 +36,7 @@ export default function AdminPage() {
   const [message, setMessage] = useState("");
   const [activationToken, setActivationToken] = useState("");
   const [activationEmail, setActivationEmail] = useState("");
+  const [capabilityReviewNotes, setCapabilityReviewNotes] = useState({});
 
   async function loadPending(currentToken) {
     setLoading(true);
@@ -134,6 +136,48 @@ try {
       }));
     } catch (err) {
       setError(err.message || "Could not retrieve the verification document.");
+    }
+  }
+
+  async function handleCapabilityEvidenceReview(
+    manufacturerId,
+    documentIndex,
+    decision
+  ) {
+    const key = `${manufacturerId}-${documentIndex}`;
+    const reviewNotes = capabilityReviewNotes[key]?.trim() || "";
+
+    if (decision === "Rejected" && !reviewNotes) {
+      setError("Please enter review notes when rejecting capability evidence.");
+      return;
+    }
+
+    setError("");
+    setMessage("");
+
+    try {
+      setLoading(true);
+
+      const data = await reviewManufacturerCapabilityEvidence(
+        manufacturerId,
+        documentIndex,
+        decision,
+        token,
+        reviewNotes
+      );
+
+      if (data.document?.reviewStatus !== decision) {
+        throw new Error(
+          `Capability evidence review was not confirmed. Expected ${decision}.`
+        );
+      }
+
+      setMessage(`Capability evidence ${decision.toLowerCase()} successfully.`);
+      await loadPending(token);
+    } catch (err) {
+      setError(err.message || "Capability evidence review failed.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -492,6 +536,24 @@ try {
                 Materials: {(manufacturer.materials || []).join(", ")}
               </p>
 
+              <section
+                style={{
+                  marginTop: 14,
+                  padding: 14,
+                  border: "1px solid #34445c",
+                  borderRadius: 8,
+                  background: "#0c1728",
+                }}
+              >
+                <h4 style={{ margin: "0 0 10px" }}>
+                  Additional Capability Claims (Self-reported)
+                </h4>
+                <p>Material Grades: {(manufacturer.materialGrades || []).join(", ") || "Not specified"}</p>
+                <p>Application Experience: {(manufacturer.applicationExperience || []).join(", ") || "Not specified"}</p>
+                <p>Packaging Capabilities: {(manufacturer.packagingCapabilities || []).join(", ") || "Not specified"}</p>
+                <p>Markets Served: {(manufacturer.supportedMarkets || []).join(", ") || "Not specified"}</p>
+              </section>
+
               <p style={{ color: "#f5bd63" }}>
                 Status: {manufacturer.verificationStatus}
               </p>
@@ -538,6 +600,93 @@ try {
                               ? ` · ${new Date(document.uploadedAt).toLocaleDateString()}`
                               : ""}
                           </p>
+
+                          {document.documentType === "Manufacturing Capability Evidence" && (
+                            <div style={{ marginTop: 10 }}>
+                              <p style={{ margin: "4px 0", color: "#cbd5e1" }}>
+                                Capability: {document.capabilityType || "Not specified"}
+                              </p>
+                              <p style={{ margin: "4px 0", color: "#cbd5e1" }}>
+                                Claim: {document.capabilityValue || "Not specified"}
+                              </p>
+                              <p style={{ margin: "4px 0", color: "#cbd5e1" }}>
+                                Review status:{" "}
+                                <strong>{document.reviewStatus || "Pending"}</strong>
+                              </p>
+
+                              {document.reviewedBy && (
+                                <p style={{ margin: "4px 0", color: "#91a0b7", fontSize: 12 }}>
+                                  Reviewed by {document.reviewedBy}
+                                  {document.reviewedAt
+                                    ? ` on ${new Date(document.reviewedAt).toLocaleDateString()}`
+                                    : ""}
+                                </p>
+                              )}
+
+                              {document.reviewNotes && (
+                                <p style={{ margin: "4px 0", color: "#f5bd63" }}>
+                                  Review notes: {document.reviewNotes}
+                                </p>
+                              )}
+
+                              {(document.reviewStatus || "Pending") === "Pending" &&
+                                document.capabilityType &&
+                                document.capabilityValue && (
+                                  <div style={{ marginTop: 10, maxWidth: 420 }}>
+                                    <textarea
+                                      value={capabilityReviewNotes[key] || ""}
+                                      onChange={(e) =>
+                                        setCapabilityReviewNotes((current) => ({
+                                          ...current,
+                                          [key]: e.target.value,
+                                        }))
+                                      }
+                                      placeholder="Review notes (required when rejecting)"
+                                      rows={2}
+                                      style={{
+                                        ...inputStyle,
+                                        width: "100%",
+                                        resize: "vertical",
+                                      }}
+                                    />
+
+                                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleCapabilityEvidenceReview(
+                                            manufacturer._id,
+                                            index,
+                                            "Verified"
+                                          )
+                                        }
+                                        disabled={loading}
+                                        style={buttonStyle}
+                                      >
+                                        Verify capability
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleCapabilityEvidenceReview(
+                                            manufacturer._id,
+                                            index,
+                                            "Rejected"
+                                          )
+                                        }
+                                        disabled={loading}
+                                        style={{
+                                          ...buttonStyle,
+                                          background: "#7f2935",
+                                        }}
+                                      >
+                                        Reject capability
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+                            </div>
+                          )}
                         </div>
 
                         {documentUrl ? (
@@ -665,6 +814,24 @@ try {
                   <p>
                     Materials: {(manufacturer.materials || []).join(", ")}
                   </p>
+
+                  <section
+                    style={{
+                      marginTop: 14,
+                      padding: 14,
+                      border: "1px solid #34445c",
+                      borderRadius: 8,
+                      background: "#0c1728",
+                    }}
+                  >
+                    <h4 style={{ margin: "0 0 10px" }}>
+                      Additional Capability Claims (Self-reported)
+                    </h4>
+                    <p>Material Grades: {(manufacturer.materialGrades || []).join(", ") || "Not specified"}</p>
+                    <p>Application Experience: {(manufacturer.applicationExperience || []).join(", ") || "Not specified"}</p>
+                    <p>Packaging Capabilities: {(manufacturer.packagingCapabilities || []).join(", ") || "Not specified"}</p>
+                    <p>Markets Served: {(manufacturer.supportedMarkets || []).join(", ") || "Not specified"}</p>
+                  </section>
 
                   <p style={{ color: "#65d6a5" }}>
                     Status: {manufacturer.verificationStatus}

@@ -109,16 +109,44 @@ export default function CustomerRFQPage() {
       setLoading(true);
       setError("");
 
-      const [projectData, rfqData, notificationData] = await Promise.all([
+      const results = await Promise.allSettled([
         getMyProjects(token),
         getCustomerRFQs(token),
         getCustomerNotifications(token),
       ]);
 
-      setProjects(projectData.projects || []);
-      setRfqs(rfqData.rfqs || []);
-      setNotifications(notificationData.notifications || []);
-      setUnreadCount(notificationData.unreadCount || 0);
+      const [projectResult, rfqResult, notificationResult] = results;
+      const failures = [];
+
+      if (projectResult.status === "fulfilled") {
+        setProjects(projectResult.value.projects || []);
+      } else {
+        setProjects([]);
+        failures.push(`Projects: ${projectResult.reason.message}`);
+        console.error("Customer projects failed to load:", projectResult.reason);
+      }
+
+      if (rfqResult.status === "fulfilled") {
+        setRfqs(rfqResult.value.rfqs || []);
+      } else {
+        setRfqs([]);
+        failures.push(`RFQ history: ${rfqResult.reason.message}`);
+        console.error("Customer RFQs failed to load:", rfqResult.reason);
+      }
+
+      if (notificationResult.status === "fulfilled") {
+        setNotifications(notificationResult.value.notifications || []);
+        setUnreadCount(notificationResult.value.unreadCount || 0);
+      } else {
+        setNotifications([]);
+        setUnreadCount(0);
+        failures.push(`Notifications: ${notificationResult.reason.message}`);
+        console.error("Customer notifications failed to load:", notificationResult.reason);
+      }
+
+      if (failures.length) {
+        setError(failures.join(" | "));
+      }
     } catch (err) {
       setError(err.message || "Unable to load your RFQ workspace.");
     } finally {
@@ -761,6 +789,74 @@ export default function CustomerRFQPage() {
                         </span>
                       </div>
 
+                      <div className="mt-5 rounded-xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5">
+                        <div className="mb-4">
+                          <h4 className="text-sm font-semibold text-slate-200">
+                            Confirmed Product Requirements
+                          </h4>
+                          <p className="mt-1 text-xs leading-5 text-slate-500">
+                            These are the requirements shared with invited manufacturers.
+                          </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                          <div>
+                            <p className="text-xs font-medium text-slate-500">Intended use</p>
+                            <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">
+                              {rfq.intendedUse?.trim() || rfq.project?.intendedUse?.trim() || "Not specified"}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className="text-xs font-medium text-slate-500">Material grade</p>
+                            <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">
+                              {rfq.materialGrade?.trim() || rfq.project?.materialGrade?.trim() || "Not specified"}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className="text-xs font-medium text-slate-500">Packaging requirements</p>
+                            <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">
+                              {rfq.packagingRequirements?.trim() || rfq.project?.packagingRequirements?.trim() || "Not specified"}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className="text-xs font-medium text-slate-500">Target market</p>
+                            <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">
+                              {rfq.targetMarket?.trim() || rfq.project?.targetMarket?.trim() || "Not specified"}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className="text-xs font-medium text-slate-500">Finished-goods delivery location</p>
+                            <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">
+                              {rfq.deliveryLocation?.trim() || rfq.project?.deliveryLocation?.trim() || "Not specified"}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className="text-xs font-medium text-slate-500">Required delivery date</p>
+                            <p className="mt-1 text-slate-200">
+                              {rfq.requiredDeliveryDate || rfq.project?.requiredDeliveryDate
+                                ? formatDate(rfq.requiredDeliveryDate || rfq.project.requiredDeliveryDate)
+                                : "Not specified"}
+                            </p>
+                          </div>
+                        </div>
+
+                        {(rfq.specifications?.trim() || rfq.project?.description?.trim()) && (
+                          <div className="mt-4 border-t border-slate-800 pt-4">
+                            <p className="text-xs font-medium text-slate-500">
+                              Additional specifications
+                            </p>
+                            <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-slate-200">
+                              {rfq.specifications?.trim() || rfq.project.description}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
                       <div className="response-summary">
                         <span className="response-submitted">
                           {submitted.length} submitted
@@ -772,6 +868,63 @@ export default function CustomerRFQPage() {
                           {declined.length} declined
                         </span>
                       </div>
+
+                      {quotations.length > 0 && (
+                        <div className="comparison-section">
+                          <div className="comparison-heading">
+                            <h4>Invited suppliers</h4>
+                            <span className="muted">
+                              {quotations.length} supplier(s) assigned
+                            </span>
+                          </div>
+
+                          <div className="table-scroll">
+                            <table>
+                              <thead>
+                                <tr>
+                                  <th>Supplier</th>
+                                  <th>Location</th>
+                                  <th>Response status</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {quotations.map((quotation, index) => {
+                                  const manufacturer = quotation.manufacturer || {};
+
+                                  return (
+                                    <tr
+                                      key={
+                                        quotation._id ||
+                                        manufacturer._id ||
+                                        `${rfq._id}-${index}`
+                                      }
+                                    >
+                                      <td>
+                                        <strong>
+                                          {manufacturer.companyName || "Manufacturer"}
+                                        </strong>
+                                      </td>
+                                      <td>
+                                        {[
+                                          manufacturer.city,
+                                          manufacturer.country,
+                                        ]
+                                          .filter(Boolean)
+                                          .join(", ") || "Not provided"}
+                                      </td>
+                                      <td>
+                                        <strong>
+                                          {quotation.status || "Unknown"}
+                                        </strong>
+                                      </td>
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+                      )}
 
                       {rfq.selectedManufacturer && (
                         <div className="award-banner">

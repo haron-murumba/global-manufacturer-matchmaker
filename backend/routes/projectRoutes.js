@@ -137,6 +137,39 @@ function getProductCategories(body) {
   return [];
 }
 
+function validateDay3ProjectFields(body) {
+  const textFields = [
+    'intendedUse',
+    'materialGrade',
+    'packagingRequirements',
+    'targetMarket',
+    'deliveryLocation',
+  ];
+
+  for (const field of textFields) {
+    if (
+      body[field] !== undefined &&
+      typeof body[field] !== 'string'
+    ) {
+      return `${field} must be text.`;
+    }
+
+    if (typeof body[field] === 'string' && body[field].length > 1000) {
+      return `${field} must not exceed 1000 characters.`;
+    }
+  }
+
+  if (body.requiredDeliveryDate !== undefined && body.requiredDeliveryDate !== '') {
+    const date = new Date(body.requiredDeliveryDate);
+
+    if (Number.isNaN(date.getTime())) {
+      return 'Required delivery date must be a valid date.';
+    }
+  }
+
+  return null;
+}
+
 function validateProjectFields(body, isCreate = false) {
   if (isCreate || body.productName !== undefined) {
     if (typeof body.productName !== 'string' || !body.productName.trim()) {
@@ -245,6 +278,7 @@ router.post('/mine', customerAuth, upload.single('cadFile'), async (req, res) =>
 
     const validationError =
       validateProjectFields(req.body, true) ||
+      validateDay3ProjectFields(req.body) ||
       parsedDimensions.error ||
       parsedRequirements.error ||
       validateSpecificationDetails(
@@ -289,7 +323,15 @@ router.post('/mine', customerAuth, upload.single('cadFile'), async (req, res) =>
       description,
       quantity,
       material,
+      materialGrade: req.body.materialGrade || '',
       process,
+      intendedUse: req.body.intendedUse || '',
+      packagingRequirements: req.body.packagingRequirements || '',
+      targetMarket: req.body.targetMarket || '',
+      deliveryLocation: req.body.deliveryLocation || '',
+      requiredDeliveryDate: req.body.requiredDeliveryDate
+        ? new Date(req.body.requiredDeliveryDate)
+        : null,
       preferredRegion,
       preferredCountry,
       dimensions: normalizeDimensions(parsedDimensions.value),
@@ -642,6 +684,7 @@ router.put('/mine/:id', customerAuth, upload.single('cadFile'), async (req, res)
 
     const validationError =
       validateProjectFields(req.body) ||
+      validateDay3ProjectFields(req.body) ||
       parsedDimensions.error ||
       parsedRequirements.error ||
       validateSpecificationDetails(
@@ -710,6 +753,11 @@ router.put('/mine/:id', customerAuth, upload.single('cadFile'), async (req, res)
       'quantity',
       'material',
       'process',
+      'intendedUse',
+      'materialGrade',
+      'packagingRequirements',
+      'targetMarket',
+      'deliveryLocation',
     ];
 
     let specificationsChanged = Boolean(req.file) || geographicPreferencesChanged;
@@ -727,6 +775,13 @@ router.put('/mine/:id', customerAuth, upload.single('cadFile'), async (req, res)
     ) {
       project.productCategories = getProductCategories(req.body);
       project.productCategory = project.productCategories[0] || '';
+      specificationsChanged = true;
+    }
+
+    if (req.body.requiredDeliveryDate !== undefined) {
+      project.requiredDeliveryDate = req.body.requiredDeliveryDate
+        ? new Date(req.body.requiredDeliveryDate)
+        : null;
       specificationsChanged = true;
     }
 
