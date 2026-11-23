@@ -598,3 +598,372 @@
     width: 100%;
   }
 }
+
+/* =========================================================
+   RESPONSIVE SOURCING PROJECT CARDS
+========================================================= */
+
+.projectGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 24px;
+  align-items: stretch;
+}
+
+.projectCard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 23px;
+  background: linear-gradient(145deg, #142238, #101b2d);
+  border: 1px solid #2a405c;
+  border-radius: 15px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+  transition: border-color 0.2s ease, transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.projectCard:hover {
+  border-color: #4b75a7;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.23);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.cardIdentity {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.projectIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  color: white;
+  background: linear-gradient(140deg, #2563eb, #6366f1);
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  border-radius: 12px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.cardEyebrow {
+  margin: 0 0 5px;
+  color: #7299c9;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+}
+
+.cardIdentity h3 {
+  margin: 0;
+  color: #f4f7ff;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.cardDescription {
+  min-height: 38px;
+  margin: 17px 0 12px;
+  color: #9aacc4;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.categoryList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 17px;
+}
+
+.categoryTag {
+  padding: 5px 9px;
+  color: #a9caff;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.specificationRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid #273950;
+  border-bottom: 1px solid #273950;
+}
+
+.specificationRow > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.detailLabel {
+  display: block;
+  color: #7188a6;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.specificationRow strong {
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.confirmedText {
+  color: #6ee7b7;
+}
+
+.pendingText {
+  color: #fbbf24;
+}
+
+.confirmedBadge,
+.pendingBadge {
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.confirmedBadge {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.pendingBadge {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 19px 0;
+}
+
+.detailItem {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.detailItem strong {
+  color: #e0eaf8;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px;
+  background: rgba(7, 17, 32, 0.48);
+  border: 1px solid #293d57;
+  border-radius: 9px;
+}
+
+.fileIdentity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.fileIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 39px;
+  flex-shrink: 0;
+  color: #93c5fd;
+  background: #1b3452;
+  border: 1px solid #365678;
+  border-radius: 7px;
+  font-size: 9px;
+  font-weight: 850;
+}
+
+.fileIdentity > div {
+  min-width: 0;
+}
+
+.fileIdentity strong {
+  display: block;
+  margin-top: 5px;
+  color: #d8e5f7;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fileAvailable,
+.fileMissing {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.fileAvailable {
+  color: #6ee7b7;
+}
+
+.fileMissing {
+  color: #fbbf24;
+}
+
+.cardActions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 19px;
+}
+
+.reviewButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 43px;
+  padding: 11px 14px;
+  color: white;
+  background: linear-gradient(110deg, #2563eb, #4f62dc);
+  border: 1px solid rgba(147, 166, 255, 0.3);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 750;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.reviewButton:hover {
+  background: linear-gradient(110deg, #3478f6, #626ff0);
+  box-shadow: 0 5px 18px rgba(37, 99, 235, 0.22);
+}
+
+.reviewButton span {
+  font-size: 17px;
+}
+
+.secondaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.secondaryActions .actionButton,
+.deleteButton {
+  min-height: 35px;
+  padding: 8px 12px;
+  font-size: 10px;
+}
+
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fca5a5;
+  background: rgba(127, 29, 29, 0.18);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.deleteButton:hover {
+  color: white;
+  background: #991b1b;
+  border-color: #dc5555;
+}
+
+.deleteButton:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@media (max-width: 1050px) {
+  .projectGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .projectGrid {
+    padding: 15px;
+    gap: 15px;
+  }
+
+  .projectCard {
+    padding: 18px;
+  }
+
+  .cardIdentity h3 {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .projectGrid {
+    padding: 11px;
+  }
+
+  .projectCard {
+    padding: 15px;
+  }
+
+  .cardTop {
+    flex-direction: column;
+  }
+
+  .detailsGrid {
+    gap: 14px 10px;
+  }
+
+  .specificationRow {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fileRow {
+    align-items: flex-start;
+  }
+
+  .secondaryActions > button {
+    flex: 1;
+  }
+}

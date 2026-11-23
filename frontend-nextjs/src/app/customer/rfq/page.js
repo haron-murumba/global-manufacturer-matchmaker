@@ -82,6 +82,7 @@ export default function CustomerRFQPage() {
 
   const [form, setForm] = useState(emptyForm);
   const [selectedManufacturers, setSelectedManufacturers] = useState([]);
+  const [supplierDisclosureConsent, setSupplierDisclosureConsent] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [matchingLoading, setMatchingLoading] = useState(false);
@@ -175,6 +176,7 @@ export default function CustomerRFQPage() {
     setMatches([]);
     setMatchDiagnostics(null);
     setSelectedManufacturers([]);
+    setSupplierDisclosureConsent(false);
     setError("");
     setMessage("");
 
@@ -214,6 +216,7 @@ export default function CustomerRFQPage() {
         ? current.filter((id) => id !== manufacturerId)
         : [...current, manufacturerId]
     );
+    setSupplierDisclosureConsent(false);
   }
 
   async function handleCreateRFQ(event) {
@@ -229,6 +232,11 @@ export default function CustomerRFQPage() {
 
     if (!selectedManufacturers.length) {
       setError("Please select at least one compatible manufacturer.");
+      return;
+    }
+
+    if (!supplierDisclosureConsent) {
+      setError("Please review and accept the supplier disclosure before sending this RFQ.");
       return;
     }
 
@@ -257,6 +265,8 @@ export default function CustomerRFQPage() {
             : undefined,
           specifications: form.specifications.trim(),
           manufacturerIds: selectedManufacturers,
+          supplierDisclosureConsent: true,
+          supplierDisclosureConsentVersion: "supplier-rfq-disclosure-v1",
         },
         token
       );
@@ -266,6 +276,7 @@ export default function CustomerRFQPage() {
       setMatches([]);
       setMatchDiagnostics(null);
       setSelectedManufacturers([]);
+      setSupplierDisclosureConsent(false);
 
       await loadData();
     } catch (err) {
@@ -665,6 +676,37 @@ export default function CustomerRFQPage() {
                   </div>
                 )}
 
+                {form.projectId && selectedManufacturers.length > 0 && (
+                  <section className="disclosure-consent" aria-labelledby="supplier-disclosure-title">
+                    <h3 id="supplier-disclosure-title">Supplier information-sharing consent</h3>
+                    <p>
+                      Before sending this RFQ, please confirm that you authorize GMM
+                      to share the RFQ title, order quantity, currency, delivery
+                      location and deadlines, the product requirements recorded in
+                      your confirmed project, and any additional specifications
+                      entered above with the manufacturers you selected. This is
+                      necessary for those suppliers to assess the request and prepare
+                      quotations.
+                    </p>
+                    <p className="disclosure-privacy-note">
+                      Your CAD file and its private Cloudinary download link are not
+                      included in this RFQ and will not be shared with suppliers
+                      through this workflow.
+                    </p>
+                    <label className="disclosure-checkbox">
+                      <input
+                        type="checkbox"
+                        checked={supplierDisclosureConsent}
+                        onChange={(event) => setSupplierDisclosureConsent(event.target.checked)}
+                      />
+                      <span>
+                        I have read this disclosure and authorize GMM to share the
+                        information listed above with the selected manufacturers.
+                      </span>
+                    </label>
+                  </section>
+                )}
+
                 <div className="form-footer">
                   <span className="muted">
                     {selectedManufacturers.length} manufacturer(s) selected
@@ -676,7 +718,8 @@ export default function CustomerRFQPage() {
                       saving ||
                       matchingLoading ||
                       !form.projectId ||
-                      !selectedManufacturers.length
+                      !selectedManufacturers.length ||
+                      !supplierDisclosureConsent
                     }
                   >
                     {saving ? "Creating RFQ..." : "Send RFQ to selected suppliers"}
@@ -764,6 +807,18 @@ export default function CustomerRFQPage() {
                         >
                           {rfq.status || "Sent"}
                         </span>
+                        <Link
+                          href={`/customer/rfq/${rfq._id}/report`}
+                          style={{
+                            color: "#8bb9ff",
+                            fontSize: "12px",
+                            fontWeight: 700,
+                            textDecoration: "none",
+                            marginLeft: "auto",
+                          }}
+                        >
+                          View sourcing report →
+                        </Link>
                       </div>
 
                       <div className="rfq-meta">
@@ -1425,6 +1480,50 @@ export default function CustomerRFQPage() {
           font-size: 10px;
           line-height: 1.5;
           margin: 9px 0 0;
+        }
+
+        .disclosure-consent {
+          margin-top: 22px;
+          padding: 17px;
+          border: 1px solid #38516d;
+          border-radius: 9px;
+          background: #111f30;
+        }
+
+        .disclosure-consent h3 {
+          margin: 0 0 9px;
+          color: #e5edf8;
+          font-size: 13px;
+        }
+
+        .disclosure-consent p {
+          margin: 0 0 9px;
+          color: #aab9cc;
+          font-size: 11px;
+          line-height: 1.65;
+        }
+
+        .disclosure-consent .disclosure-privacy-note {
+          color: #9bc8b2;
+        }
+
+        .disclosure-checkbox {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          margin-top: 13px;
+          color: #e2eaf5;
+          font-size: 12px;
+          line-height: 1.55;
+          cursor: pointer;
+        }
+
+        .disclosure-checkbox input {
+          flex: 0 0 auto;
+          width: 16px;
+          height: 16px;
+          margin: 1px 0 0;
+          accent-color: #4388f5;
         }
 
         .form-footer {

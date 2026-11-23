@@ -117,12 +117,12 @@ export default function ManufacturersPage() {
   }
 
   return (
-    <main style={{ padding: "30px 3%", width: "100%", minHeight: "100vh" }}>
+    <main className="supplier-registration-page">
       <Link href="/dashboard" style={{ color: "#70a8ff", textDecoration: "none" }}>
         ← Back to Dashboard
       </Link>
 
-      <div className="welcome-section" style={{ marginTop: "25px" }}>
+      <div className="welcome-section supplier-registration-heading">
         <div>
           <p className="eyebrow">SUPPLIER NETWORK</p>
           <h1>Manufacturing Partner Applications</h1>
@@ -140,13 +140,7 @@ export default function ManufacturersPage() {
       </div>
 
       <section
-        className="panel"
-        style={{
-          marginTop: 20,
-          marginBottom: 20,
-          border: "1px solid #344966",
-          background: "#101b2e",
-        }}
+        className="panel supplier-approval-information"
       >
         <h3 style={{ marginTop: 0 }}>How supplier approval works</h3>
         <p className="welcome-description">
@@ -177,7 +171,7 @@ export default function ManufacturersPage() {
       )}
 
       {showForm && (
-        <form className="panel" onSubmit={handleSubmit} style={{ marginBottom: 25 }}>
+        <form className="panel supplier-application-form" onSubmit={handleSubmit}>
           <h3>Apply to Become a GMM Manufacturing Partner</h3>
           <p className="welcome-description" style={{ marginBottom: 20 }}>
             Provide accurate company, location and production information. Your application will be reviewed before supplier access is granted.
@@ -213,13 +207,13 @@ export default function ManufacturersPage() {
               </label>
             ))}
 
-            <div className="manufacturer-field">
-              <span>Product Categories</span>
+            <div className="manufacturer-field manufacturer-categories">
+              <span className="manufacturer-categories-title">Product Categories</span>
               <small>Select all categories the manufacturer genuinely supports.</small>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              <div className="manufacturer-category-list">
                 {productCategoryOptions.map((category) => (
-                  <label key={category} className="flex items-center gap-2 cursor-pointer">
+                  <label key={category} className="manufacturer-category-option">
                     <input
                       type="checkbox"
                       checked={form.productCategories.split(",").filter(Boolean).includes(category)}
@@ -236,7 +230,6 @@ export default function ManufacturersPage() {
                           };
                         })
                       }
-                      className="h-4 w-4 accent-blue-500"
                     />
                     <span>{category}</span>
                   </label>
@@ -329,7 +322,7 @@ export default function ManufacturersPage() {
         </form>
       )}
 
-      <section className="panel">
+      <section className="panel supplier-directory-panel">
         <h3 style={{ marginTop: 0 }}>
           Verified Manufacturing Partners ({manufacturers.length})
         </h3>
@@ -378,6 +371,67 @@ export default function ManufacturersPage() {
           gap: 8px;
           color: #aab8ca;
           font-size: 12px;
+        }
+
+        .manufacturer-categories {
+          grid-column: 1 / -1;
+          padding: 18px;
+          border: 1px solid #263b57;
+          border-radius: 10px;
+          background: #0d192b;
+        }
+
+        .manufacturer-categories-title {
+          color: #edf2fa;
+          font-size: 14px;
+          font-weight: 700;
+        }
+
+        .manufacturer-categories small {
+          color: #91a3bb;
+          font-size: 11px;
+          line-height: 1.5;
+        }
+
+        .manufacturer-category-list {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 8px;
+          margin-top: 10px;
+        }
+
+        .manufacturer-category-option {
+          display: flex;
+          align-items: center;
+          gap: 11px;
+          width: 100%;
+          min-height: 42px;
+          padding: 9px 12px;
+          border: 1px solid #293d58;
+          border-radius: 7px;
+          background: #111f33;
+          color: #dce6f4;
+          font-size: 12px;
+          cursor: pointer;
+          transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .manufacturer-category-option:hover {
+          background: #172943;
+          border-color: #4775ad;
+        }
+
+        .manufacturer-category-option input {
+          flex: 0 0 16px;
+          width: 16px;
+          height: 16px;
+          margin: 0;
+          accent-color: #3b82f6;
+          cursor: pointer;
+        }
+
+        .manufacturer-category-option span {
+          line-height: 1.4;
         }
 
         .manufacturer-evidence {

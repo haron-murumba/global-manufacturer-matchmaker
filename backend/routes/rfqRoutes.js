@@ -15,16 +15,18 @@ const { matchesProjectGeography } = require("../services/manufacturerGeography")
 
 const router = express.Router();
 
+const CUSTOMER_SUPPLIER_DISCLOSURE_VERSION = "supplier-rfq-disclosure-v1";
+
 const populateRFQ = (query) =>
   query
     .populate("project", "productName quantity material process")
     .populate(
       "quotations.manufacturer",
-      "companyName country city contactEmail"
+      "companyName country city"
     )
     .populate(
       "selectedManufacturer",
-      "companyName country city contactEmail"
+      "companyName country city"
     );
 
 const validDate = (value) => {
@@ -333,7 +335,19 @@ router.post("/customer", customerAuth, async (req, res) => {
       quotationDeadline,
       specifications,
       manufacturerIds,
+      supplierDisclosureConsent,
+      supplierDisclosureConsentVersion,
     } = req.body;
+
+    if (
+      supplierDisclosureConsent !== true ||
+      supplierDisclosureConsentVersion !== CUSTOMER_SUPPLIER_DISCLOSURE_VERSION
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please review and accept the supplier disclosure before sending this RFQ.",
+      });
+    }
 
     const qty = Number(quantity);
     const rfqCurrency = String(currency || "USD").trim().toUpperCase();
@@ -485,6 +499,13 @@ router.post("/customer", customerAuth, async (req, res) => {
       deliveryDeadline: deliveryDeadline || undefined,
       quotationDeadline: quotationDeadline || undefined,
       specifications,
+      supplierDisclosureConsent: {
+        granted: true,
+        disclosureVersion: CUSTOMER_SUPPLIER_DISCLOSURE_VERSION,
+        grantedAt: new Date(),
+        customerId: req.customer.customerId,
+        manufacturerIds: uniqueIds,
+      },
       status: "Sent",
       quotations: uniqueIds.map((manufacturerId) => ({
         manufacturer: manufacturerId,
@@ -593,9 +614,8 @@ router.get('/supplier/my-rfqs', manufacturerAuth, async (req, res) => {
     const rfqs = await RFQ.find({
       'quotations.manufacturer': manufacturerId,
     })
-      .populate('project')
-      .populate('quotations.manufacturer')
-      .populate('selectedManufacturer', 'companyName country city')
+      .populate('project', 'productName')
+      .populate('quotations.manufacturer', 'companyName country city')
       .sort({ createdAt: -1 });
 
     const supplierRFQs = rfqs.map((rfq) => {
@@ -636,7 +656,6 @@ router.get('/supplier/my-rfqs', manufacturerAuth, async (req, res) => {
           : isSelectedSupplier
             ? "Selected"
             : "Not Selected",
-        selectedManufacturer: rfq.selectedManufacturer,
         project: rfq.project,
         quotation,
       };
@@ -783,6 +802,38 @@ router.patch(
       };
 
       if (status === "Submitted") {
+        const textFields = [
+          { name: "leadTime", value: leadTime, max: 120 },
+          { name: "paymentTerms", value: paymentTerms, max: 500 },
+          { name: "notes", value: notes, max: 2000 },
+        ];
+
+        const normalizedText = {};
+
+        for (const field of textFields) {
+          if (
+            field.value !== undefined &&
+            field.value !== null &&
+            typeof field.value !== "string"
+          ) {
+            return res.status(400).json({
+              success: false,
+              message: `${field.name} must be text.`,
+            });
+          }
+
+          const value = String(field.value ?? "").trim();
+
+          if (value.length > field.max) {
+            return res.status(400).json({
+              success: false,
+              message: `${field.name} cannot exceed ${field.max} characters.`,
+            });
+          }
+
+          normalizedText[field.name] = value;
+        }
+
         const quotationCurrency = String(currency || "USD")
           .trim()
           .toUpperCase();
@@ -834,9 +885,9 @@ router.patch(
           "quotations.$[quote].unitPrice": price,
           "quotations.$[quote].totalPrice": finalTotal,
           "quotations.$[quote].currency": quotationCurrency,
-          "quotations.$[quote].leadTime": leadTime,
-          "quotations.$[quote].paymentTerms": paymentTerms,
-          "quotations.$[quote].notes": notes,
+          "quotations.$[quote].leadTime": normalizedText.leadTime,
+          "quotations.$[quote].paymentTerms": normalizedText.paymentTerms,
+          "quotations.$[quote].notes": normalizedText.notes,
           "quotations.$[quote].submittedAt": now,
         });
       }
@@ -913,14 +964,73 @@ router.patch(
         );
       }
 
-      const updatedRFQ = await populateRFQ(
-        RFQ.findById(rfqId)
+      // Return only this supplier's quotation.
+      // Never expose competing manufacturers' prices, terms, or notes.
+      const supplierRFQ = await RFQ.findById(rfqId)
+        .populate("project", "productName")
+        .populate("quotations.manufacturer", "companyName country city");
+
+      if (!supplierRFQ) {
+        return res.status(404).json({
+          success: false,
+          message: "RFQ not found after quotation update.",
+        });
+      }
+
+      const supplierQuotation = supplierRFQ.quotations.find(
+        (item) =>
+          item.manufacturer &&
+          String(item.manufacturer._id) === String(manufacturerId)
       );
+
+      if (!supplierQuotation) {
+        return res.status(404).json({
+          success: false,
+          message: "Your quotation could not be retrieved.",
+        });
+      }
+
+      const selectedManufacturerId = supplierRFQ.selectedManufacturer
+        ? String(
+            supplierRFQ.selectedManufacturer._id ||
+            supplierRFQ.selectedManufacturer
+          )
+        : null;
+
+      const isAwarded = Boolean(selectedManufacturerId);
+      const isSelectedSupplier =
+        selectedManufacturerId === String(manufacturerId);
 
       return res.json({
         success: true,
         message: "Quotation updated successfully.",
-        rfq: updatedRFQ,
+        rfq: {
+          _id: supplierRFQ._id,
+          title: supplierRFQ.title,
+          quantity: supplierRFQ.quantity,
+          currency: supplierRFQ.currency || "USD",
+          material: supplierRFQ.material,
+          process: supplierRFQ.process,
+          deliveryLocation: supplierRFQ.deliveryLocation,
+          intendedUse: supplierRFQ.intendedUse || "",
+          materialGrade: supplierRFQ.materialGrade || "",
+          packagingRequirements: supplierRFQ.packagingRequirements || "",
+          targetMarket: supplierRFQ.targetMarket || "",
+          requiredDeliveryDate: supplierRFQ.requiredDeliveryDate || null,
+          specifications: supplierRFQ.specifications || "",
+          deliveryDeadline: supplierRFQ.deliveryDeadline,
+          quotationDeadline: supplierRFQ.quotationDeadline,
+          status: supplierRFQ.status,
+          isAwarded,
+          isSelectedSupplier,
+          awardOutcome: !isAwarded
+            ? "Awaiting Decision"
+            : isSelectedSupplier
+              ? "Selected"
+              : "Not Selected",
+          project: supplierRFQ.project,
+          quotation: supplierQuotation,
+        },
       });
     } catch (error) {
       console.error("Update quotation error:", error);

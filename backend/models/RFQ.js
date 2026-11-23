@@ -29,12 +29,21 @@ const supplierQuotationSchema = new mongoose.Schema(
     },
     leadTime: {
       type: String,
+      trim: true,
+      maxlength: 120,
+      default: "",
     },
     paymentTerms: {
       type: String,
+      trim: true,
+      maxlength: 500,
+      default: "",
     },
     notes: {
       type: String,
+      trim: true,
+      maxlength: 2000,
+      default: "",
     },
     submittedAt: {
       type: Date,
@@ -108,6 +117,16 @@ const rfqSchema = new mongoose.Schema(
       default: null,
     },
 
+    supplierDisclosureConsent: {
+      granted: { type: Boolean, default: false },
+      disclosureVersion: { type: String, trim: true, default: "" },
+      grantedAt: { type: Date, default: null },
+      customerId: { type: mongoose.Schema.Types.ObjectId, default: null },
+      manufacturerIds: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Manufacturer",
+      }],
+    },
     deliveryDeadline: Date,
     quotationDeadline: Date,
     specifications: String,

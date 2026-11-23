@@ -37,8 +37,8 @@ const routes = {
   "RFQ Manager": "/customer/rfq",
   "Response Tracking": "/response-tracking",
   "Admin Dashboard": "/admin",
-  Settings: "/",
-  "Help Center": "/",
+  Settings: "/settings",
+  "Help Center": "/help",
 };
 
 function formatQuantity(quantity) {
@@ -282,7 +282,12 @@ export default function Home() {
             <div className="help-icon">?</div>
             <strong>Need assistance?</strong>
             <p>Get help with your manufacturing journey.</p>
-            <button onClick={() => setActive("Help Center")}>
+            <button
+              onClick={() => {
+                setActive("Help Center");
+                router.push("/help");
+              }}
+            >
               Visit Help Center ↗
             </button>
           </div>
@@ -337,7 +342,6 @@ export default function Home() {
                     }}
                   >
                     <span>⚙</span> Settings
-                    <small>Coming soon</small>
                   </button>
 
                   <div className="dropdown-divider" />

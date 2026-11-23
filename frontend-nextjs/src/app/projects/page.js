@@ -30,12 +30,17 @@ const emptyForm = {
   productName: "",
   productCategories: [],
   description: "",
+  intendedUse: "",
+  targetMarket: "",
   quantity: "",
   material: "",
+  materialGrade: "",
   process: "",
+  packagingRequirements: "",
   preferredRegion: "",
   preferredCountry: "",
-  status: "Draft",
+  deliveryLocation: "",
+  requiredDeliveryDate: "",
 };
 
 export default function ProjectsPage() {
@@ -93,12 +98,19 @@ export default function ProjectsPage() {
             ? [project.productCategory]
             : [],
       description: project.description || "",
+      intendedUse: project.intendedUse || "",
+      targetMarket: project.targetMarket || "",
       quantity: project.quantity || "",
       material: project.material || "",
+      materialGrade: project.materialGrade || "",
       process: project.process || "",
+      packagingRequirements: project.packagingRequirements || "",
       preferredRegion: project.preferredRegion || "",
       preferredCountry: project.preferredCountry || "",
-      status: project.status || "Draft",
+      deliveryLocation: project.deliveryLocation || "",
+      requiredDeliveryDate: project.requiredDeliveryDate
+        ? new Date(project.requiredDeliveryDate).toISOString().slice(0, 10)
+        : "",
     });
     setCadFile(null);
     setEditingId(project._id);
@@ -155,12 +167,17 @@ export default function ProjectsPage() {
     data.append("productName", form.productName.trim());
     data.append("productCategories", JSON.stringify(form.productCategories));
     data.append("description", form.description.trim());
+    data.append("intendedUse", form.intendedUse.trim());
+    data.append("targetMarket", form.targetMarket.trim());
     data.append("quantity", form.quantity);
     data.append("material", form.material.trim());
+    data.append("materialGrade", form.materialGrade.trim());
     data.append("process", form.process.trim());
+    data.append("packagingRequirements", form.packagingRequirements.trim());
     data.append("preferredRegion", form.preferredRegion);
     data.append("preferredCountry", form.preferredCountry.trim());
-    data.append("status", form.status);
+    data.append("deliveryLocation", form.deliveryLocation.trim());
+    data.append("requiredDeliveryDate", form.requiredDeliveryDate);
 
     if (cadFile) {
       data.append("cadFile", cadFile);
@@ -334,92 +351,174 @@ return (
           </button>
         </div>
       ) : (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>PRODUCT</th>
-                <th>MATERIAL</th>
-                <th>PROCESS</th>
-                <th>QUANTITY</th>
-                <th>STATUS</th>
-                <th>CAD FILE</th>
-                <th>ACTIONS</th>
-              </tr>
-            </thead>
+        <div className={styles.projectGrid}>
+          {projects.map((project) => {
+            const categories =
+              Array.isArray(project.productCategories) &&
+              project.productCategories.length
+                ? project.productCategories
+                : project.productCategory
+                  ? [project.productCategory]
+                  : [];
 
-            <tbody>
-              {projects.map((project) => (
-                <tr key={project._id}>
-                  <td>
-                    <div className={styles.productInfo}>
-                      <strong>{project.productName}</strong>
-                      <span className={styles.subtext}>
-                        {project.description || "No description"}
-                      </span>
-                      <span className={styles.subtext}>
-                        Specifications: {project.specificationStatus || "Not confirmed"}
-                      </span>
-                      <Link
-                        href={`/projects/${project._id}/review`}
-                        className={styles.actionButton}
-                      >
-                        {project.specificationStatus === "Confirmed"
-                          ? "Review specs"
-                          : "Review & confirm"}
-                      </Link>
+            const specificationConfirmed =
+              project.specificationStatus === "Confirmed";
+
+            return (
+              <article className={styles.projectCard} key={project._id}>
+                <div className={styles.cardTop}>
+                  <div className={styles.cardIdentity}>
+                    <span className={styles.projectIcon}>G</span>
+                    <div>
+                      <p className={styles.cardEyebrow}>SOURCING PROJECT</p>
+                      <h3>{project.productName || "Untitled project"}</h3>
                     </div>
-                  </td>
+                  </div>
 
-                  <td>{project.material || "—"}</td>
-                  <td>{project.process || "—"}</td>
-                  <td>{Number(project.quantity || 0).toLocaleString()}</td>
+                  <span className={styles.status}>
+                    {project.status || "Draft"}
+                  </span>
+                </div>
 
-                  <td>
-                    <span className={styles.status}>
-                      {project.status || "Draft"}
+                <p className={styles.cardDescription}>
+                  {project.description || "No product description provided yet."}
+                </p>
+
+                {categories.length > 0 && (
+                  <div className={styles.categoryList}>
+                    {categories.map((category) => (
+                      <span className={styles.categoryTag} key={category}>
+                        {category}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className={styles.specificationRow}>
+                  <div>
+                    <span className={styles.detailLabel}>
+                      SPECIFICATION REVIEW
                     </span>
-                  </td>
+                    <strong
+                      className={
+                        specificationConfirmed
+                          ? styles.confirmedText
+                          : styles.pendingText
+                      }
+                    >
+                      {project.specificationStatus || "Not confirmed"}
+                    </strong>
+                  </div>
 
-                  <td>
-                    {project.cadFile?.originalName || "No file"}
-                  </td>
+                  <span
+                    className={
+                      specificationConfirmed
+                        ? styles.confirmedBadge
+                        : styles.pendingBadge
+                    }
+                  >
+                    {specificationConfirmed ? "Confirmed" : "Action required"}
+                  </span>
+                </div>
 
-                  <td>
-                    <div className={styles.actions}>
-                      <button
-                        type="button"
-                        className={styles.actionButton}
-                        onClick={() => openEditForm(project)}
-                      >
-                        Edit
-                      </button>
+                <div className={styles.detailsGrid}>
+                  <div className={styles.detailItem}>
+                    <span className={styles.detailLabel}>MATERIAL</span>
+                    <strong>{project.material || "Not specified"}</strong>
+                  </div>
 
-                      <button
-                        type="button"
-                        className={styles.actionButton}
-                        onClick={() => handleDelete(project)}
-                        disabled={deletingId === project._id}
-                      >
-                        {deletingId === project._id ? "Deleting..." : "Delete"}
-                      </button>
+                  <div className={styles.detailItem}>
+                    <span className={styles.detailLabel}>PROCESS</span>
+                    <strong>{project.process || "Not specified"}</strong>
+                  </div>
 
-                      {project.cadFile?.publicId && (
-                        <button
-                          type="button"
-                          className={styles.actionButton}
-                          onClick={() => handleDownload(project)}
-                          disabled={downloadingId === project._id}
-                        >
-                          {downloadingId === project._id ? "Opening..." : "Download"}
-                        </button>
-                      )}
+                  <div className={styles.detailItem}>
+                    <span className={styles.detailLabel}>ORDER QUANTITY</span>
+                    <strong>
+                      {Number(project.quantity || 0).toLocaleString()}
+                    </strong>
+                  </div>
+
+                  <div className={styles.detailItem}>
+                    <span className={styles.detailLabel}>PREFERRED REGION</span>
+                    <strong>
+                      {project.preferredCountry ||
+                        project.preferredRegion ||
+                        "No preference"}
+                    </strong>
+                  </div>
+                </div>
+
+                <div className={styles.fileRow}>
+                  <div className={styles.fileIdentity}>
+                    <span className={styles.fileIcon}>PDF</span>
+                    <div>
+                      <span className={styles.detailLabel}>
+                        CAD / SPECIFICATION FILE
+                      </span>
+                      <strong>
+                        {project.cadFile?.originalName || "No file uploaded"}
+                      </strong>
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </div>
+
+                  <span
+                    className={
+                      project.cadFile?.publicId
+                        ? styles.fileAvailable
+                        : styles.fileMissing
+                    }
+                  >
+                    {project.cadFile?.publicId ? "Available" : "Missing"}
+                  </span>
+                </div>
+
+                <div className={styles.cardActions}>
+                  <Link
+                    href={`/projects/${project._id}/review`}
+                    className={styles.reviewButton}
+                  >
+                    {specificationConfirmed
+                      ? "Review specifications"
+                      : "Review & confirm"}
+                    <span aria-hidden="true">→</span>
+                  </Link>
+
+                  <div className={styles.secondaryActions}>
+                    <button
+                      type="button"
+                      className={styles.actionButton}
+                      onClick={() => openEditForm(project)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      className={styles.deleteButton}
+                      onClick={() => handleDelete(project)}
+                      disabled={deletingId === project._id}
+                    >
+                      {deletingId === project._id ? "Deleting..." : "Delete"}
+                    </button>
+
+                    {project.cadFile?.publicId && (
+                      <button
+                        type="button"
+                        className={styles.actionButton}
+                        onClick={() => handleDownload(project)}
+                        disabled={downloadingId === project._id}
+                      >
+                        {downloadingId === project._id
+                          ? "Opening..."
+                          : "Download"}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </section>
@@ -506,6 +605,32 @@ return (
               />
             </label>
 
+            <label>
+              Intended Product Use
+              <textarea
+                name="intendedUse"
+                value={form.intendedUse}
+                onChange={handleChange}
+                placeholder="What will the product be used for? Who will use it?"
+                rows={3}
+                maxLength={1000}
+              />
+              <small>
+                Describe the application and operating environment, if known.
+              </small>
+            </label>
+
+            <label>
+              Target Market
+              <input
+                name="targetMarket"
+                value={form.targetMarket}
+                onChange={handleChange}
+                placeholder="e.g. Retail consumers in Kenya, industrial buyers in Europe"
+                maxLength={1000}
+              />
+            </label>
+
             <div className={styles.formRow}>
               <label>
                 Order quantity *
@@ -527,19 +652,50 @@ return (
                   value={form.material}
                   onChange={handleChange}
                   placeholder="e.g. ABS Plastic"
-                  required
                 />
               </label>
             </div>
 
             <label>
-              Manufacturing process *
+              Material Grade / Specification
               <input
+                name="materialGrade"
+                value={form.materialGrade}
+                onChange={handleChange}
+                placeholder="e.g. Food-grade PP, ABS grade, 304 stainless steel"
+                maxLength={1000}
+              />
+              <small>
+                Enter the exact grade where known. Leave blank if not specified.
+              </small>
+            </label>
+
+            <label>
+              Manufacturing Process
+              <select
                 name="process"
                 value={form.process}
                 onChange={handleChange}
-                placeholder="e.g. Injection Moulding"
-                required
+              >
+                <option value="">Select a process</option>
+                <option value="Injection Molding">Injection Molding</option>
+                <option value="CNC Machining">CNC Machining</option>
+                <option value="Sheet Metal Fabrication">Sheet Metal Fabrication</option>
+                <option value="3D Printing">3D Printing</option>
+                <option value="Die Casting">Die Casting</option>
+                <option value="Not Sure">Not Sure</option>
+              </select>
+            </label>
+
+            <label>
+              Packaging Requirements
+              <textarea
+                name="packagingRequirements"
+                value={form.packagingRequirements}
+                onChange={handleChange}
+                placeholder="e.g. Individual retail boxes, bulk cartons, protective inserts"
+                rows={3}
+                maxLength={1000}
               />
             </label>
 
@@ -575,23 +731,33 @@ return (
               </small>
             </label>
 
-            {editingId && (
-              <label>
-                Project status
-                <select
-                  name="status"
-                  value={form.status}
-                  onChange={handleChange}
-                >
-                  <option value="Draft">Draft</option>
-                  <option value="Processing">Processing</option>
-                  <option value="Ready for Matching">
-                    Ready for Matching
-                  </option>
-                  <option value="Completed">Completed</option>
-                </select>
-              </label>
-            )}
+            <label>
+              Finished-Goods Delivery Location
+              <input
+                name="deliveryLocation"
+                value={form.deliveryLocation}
+                onChange={handleChange}
+                placeholder="e.g. Nairobi, Kenya or Hamburg, Germany"
+                maxLength={1000}
+              />
+              <small>
+                Where should the completed goods be delivered? This is different
+                from the preferred supplier country.
+              </small>
+            </label>
+
+            <label>
+              Required Delivery Date
+              <input
+                type="date"
+                name="requiredDeliveryDate"
+                value={form.requiredDeliveryDate}
+                onChange={handleChange}
+              />
+              <small>
+                Leave blank if your delivery date has not been decided.
+              </small>
+            </label>
 
             <label>
               CAD / specification file {editingId ? "(optional)" : "*"}

@@ -1316,3 +1316,799 @@ td strong {
     line-height: 1.6;
   }
 }
+
+/* =========================================================
+   GMM CUSTOMER DASHBOARD — MATCHING OVERVIEW
+   Presentation-only enhancement. Matching logic unchanged.
+   ========================================================= */
+
+.matching-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.matching-panel > .panel-heading {
+  padding-bottom: 20px;
+  border-bottom: 1px solid #26364b;
+}
+
+.matching-panel > .panel-heading h3 {
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.35px;
+  color: #f0f5fc;
+}
+
+.matching-panel > .panel-heading p {
+  margin-top: 6px;
+  color: #91a3ba;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.matching-panel .overview-icon {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #34547b;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #203f68, #172b47);
+  color: #8fc0ff;
+  font-size: 20px;
+  box-shadow: 0 5px 18px rgba(35, 100, 180, 0.12);
+}
+
+/* Geographic preference summary */
+
+.matching-panel .location-match-summary {
+  position: relative;
+  margin: 20px 0;
+  padding: 19px;
+  border: 1px solid #2b4564;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(58, 119, 190, 0.13), transparent 42%),
+    linear-gradient(135deg, #172940, #121f31);
+}
+
+.matching-panel .location-match-summary h4 {
+  margin: 0 0 15px;
+  color: #dceaff;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0.35px;
+}
+
+.matching-panel .location-match-summary p {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 7px 15px;
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(115, 151, 192, 0.13);
+  color: #b9c8da;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.matching-panel .location-match-summary p:last-of-type {
+  border-bottom: none;
+}
+
+.matching-panel .location-match-summary p strong {
+  color: #e2ecf9;
+  font-weight: 650;
+}
+
+.matching-panel .location-match-summary small {
+  display: block;
+  margin-top: 12px;
+  padding: 11px 12px;
+  border-radius: 7px;
+  background: rgba(73, 119, 172, 0.12);
+  color: #9eb6d2;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* Best compatible match */
+
+.matching-panel .match-score {
+  position: relative;
+  gap: 18px;
+  margin: 23px 0 15px;
+  padding: 19px;
+  border: 1px solid #315987;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 0% 50%, rgba(55, 128, 218, 0.18), transparent 55%),
+    linear-gradient(120deg, #192f4b, #142338);
+}
+
+.matching-panel .score-number {
+  min-width: 83px;
+  color: #85baff;
+  font-size: 43px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 1;
+  text-shadow: 0 0 24px rgba(92, 160, 255, 0.18);
+}
+
+.matching-panel .score-number span {
+  margin-left: 2px;
+  font-size: 20px;
+  letter-spacing: 0;
+}
+
+.matching-panel .match-score strong {
+  display: block;
+  color: #e7f1ff;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.matching-panel .match-score p {
+  margin-top: 7px;
+  color: #9fb5d0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.matching-panel .progress-track {
+  height: 9px;
+  margin: 0 0 22px;
+  border: 1px solid #30445f;
+  background: #101c2d;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.matching-panel .progress-fill {
+  background: linear-gradient(90deg, #347ce5, #65b4ff);
+  box-shadow: 0 0 12px rgba(73, 151, 255, 0.35);
+}
+
+/* Manufacturer match summary rows */
+
+.matching-panel .match-details {
+  align-items: center;
+  margin: 9px 0;
+  padding: 14px 15px;
+  border: 1px solid #293b52;
+  border-radius: 9px;
+  background: #142236;
+  color: #d0dceb;
+  font-size: 11px;
+  line-height: 1.5;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.matching-panel .match-details:hover {
+  border-color: #42658e;
+  background: #192b42;
+}
+
+.matching-panel .match-details span {
+  font-weight: 650;
+}
+
+.matching-panel .match-details strong {
+  color: #8bbcff;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.matching-panel .secondary-match strong {
+  color: #77dfb2;
+}
+
+/* Expandable manufacturer evidence cards */
+
+.matching-panel .match-diagnostic {
+  margin-top: 12px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #2b3d54;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #152438, #111d2d);
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.matching-panel .match-diagnostic:hover {
+  border-color: #46658b;
+}
+
+.matching-panel .match-diagnostic[open] {
+  border-color: #41658e;
+  background: #15263b;
+}
+
+.matching-panel .match-diagnostic summary {
+  position: relative;
+  padding: 15px 40px 15px 16px;
+  color: #e2edfb;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.6;
+  cursor: pointer;
+  list-style: none;
+}
+
+.matching-panel .match-diagnostic summary::-webkit-details-marker {
+  display: none;
+}
+
+.matching-panel .match-diagnostic summary::after {
+  content: "+";
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  color: #8bbaff;
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.matching-panel .match-diagnostic[open] summary::after {
+  content: "−";
+}
+
+.matching-panel .match-diagnostic[open] summary {
+  border-bottom: 1px solid #2b405b;
+  background: rgba(59, 111, 171, 0.09);
+}
+
+.matching-panel .match-diagnostic > p {
+  margin: 0;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(95, 125, 160, 0.12);
+  color: #b7c6d8;
+  font-size: 10px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.matching-panel .match-diagnostic > p strong {
+  color: #e0eafa;
+  font-weight: 650;
+}
+
+.matching-panel .match-diagnostic > strong {
+  display: block;
+  margin: 16px 16px 8px;
+  color: #a9c9f3;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.matching-panel .match-diagnostic ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0 16px 16px 31px;
+}
+
+.matching-panel .match-diagnostic li {
+  padding-left: 2px;
+  color: #b9c9dc;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.matching-panel .match-diagnostic li::marker {
+  color: #76aef2;
+}
+
+/* Excluded and incompatible manufacturer explanations */
+
+.matching-panel .incompatible-diagnostics {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #2a3a50;
+}
+
+.matching-panel .incompatible-diagnostics h4 {
+  margin: 0 0 8px;
+  color: #e0eafa;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.matching-panel .incompatible-diagnostics > p {
+  margin: 0 0 13px;
+  color: #9eafc4;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.matching-panel .matching-empty-state {
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px dashed #405574;
+  border-radius: 10px;
+  background: #142236;
+}
+
+.matching-panel .matching-empty-state strong {
+  color: #e2ecf8;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.matching-panel .matching-empty-state p {
+  margin: 10px 0 0;
+  color: #a9b9cd;
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+/* Responsive matching overview */
+
+@media (max-width: 650px) {
+  .matching-panel .location-match-summary {
+    padding: 15px;
+  }
+
+  .matching-panel .location-match-summary p {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .matching-panel .match-score {
+    gap: 13px;
+    padding: 16px;
+  }
+
+  .matching-panel .score-number {
+    min-width: 75px;
+    font-size: 38px;
+  }
+
+  .matching-panel .match-details {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .matching-panel .match-diagnostic summary {
+    padding: 14px 36px 14px 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matching-panel .match-details,
+  .matching-panel .match-diagnostic {
+    transition: none;
+  }
+}
+
+
+/* =========================================================
+   GMM CUSTOMER AND SUPPLIER REGISTRATION POLISH
+   Presentation only — existing form behavior is preserved.
+   ========================================================= */
+
+/* Customer account registration */
+
+.customer-registration-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px 18px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(42, 100, 170, 0.13), transparent 48%),
+    #081321;
+  color: #edf4ff;
+}
+
+.customer-registration-card {
+  width: 100%;
+  max-width: 570px;
+  padding: 27px 31px;
+  box-sizing: border-box;
+  border: 1px solid #293e59;
+  border-radius: 15px;
+  background: linear-gradient(155deg, #142238, #101b2d 72%);
+  box-shadow: 0 22px 65px rgba(0, 0, 0, 0.28);
+}
+
+.registration-back-link {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 20px;
+  color: #8ebcff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.registration-back-link:hover,
+.registration-partner-link a:hover,
+.registration-signin a:hover {
+  color: #b7d6ff;
+}
+
+.registration-heading {
+  margin-bottom: 17px;
+}
+
+.registration-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: #77adf4;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.registration-heading h1 {
+  margin: 0;
+  color: #f2f6fc;
+  font-size: clamp(21px, 3vw, 26px);
+  font-weight: 750;
+  letter-spacing: -0.65px;
+  line-height: 1.25;
+}
+
+.registration-heading p {
+  max-width: 450px;
+  margin: 9px 0 0;
+  color: #a9bad0;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.registration-information {
+  margin: 15px 0 17px;
+  padding: 12px 14px;
+  border: 1px solid #304d70;
+  border-radius: 9px;
+  background: rgba(42, 91, 145, 0.15);
+  color: #b9cbe0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.registration-information strong {
+  color: #edf5ff;
+  font-size: 12px;
+}
+
+.customer-registration-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 15px;
+}
+
+.customer-registration-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: #d0dced;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.customer-registration-input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid #344b68;
+  border-radius: 7px;
+  outline: none;
+  background: #091526;
+  color: #f0f5fc;
+  font-size: 12px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.customer-registration-input:focus {
+  border-color: #5b9be8;
+  box-shadow: 0 0 0 3px rgba(72, 139, 220, 0.13);
+}
+
+.customer-registration-submit {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 43px;
+  margin-top: 5px;
+  border: 1px solid #3988e3;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #286fc1, #347fce);
+  color: white;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.customer-registration-submit:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+.customer-registration-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.registration-signin {
+  margin: 17px 0 0;
+  color: #aabbd0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.registration-signin a,
+.registration-partner-link a {
+  color: #83b9ff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.registration-partner-link {
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid #293b53;
+  color: #aabbd0;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.customer-registration-card [role="alert"] {
+  margin: 0 0 13px;
+  padding: 10px 12px;
+  border: 1px solid rgba(229, 99, 99, 0.35);
+  border-radius: 7px;
+  background: rgba(150, 48, 48, 0.12);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Supplier application page */
+
+.supplier-registration-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 25px clamp(16px, 3%, 42px);
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(38, 91, 151, 0.09), transparent 38%);
+}
+
+.supplier-registration-heading {
+  align-items: center;
+  gap: 22px;
+  margin: 22px 0 20px;
+}
+
+.supplier-registration-heading h1 {
+  color: #edf4fc;
+  font-size: clamp(22px, 3vw, 29px);
+  letter-spacing: -0.7px;
+}
+
+.supplier-registration-heading .welcome-description {
+  max-width: 690px;
+  line-height: 1.7;
+}
+
+.supplier-approval-information,
+.supplier-application-form,
+.supplier-directory-panel {
+  border: 1px solid #2a405c;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #142238, #101b2d);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.supplier-approval-information {
+  margin: 0 0 18px;
+  padding: 19px 21px;
+}
+
+.supplier-approval-information h3,
+.supplier-application-form > h3,
+.supplier-directory-panel > h3 {
+  color: #edf4fc;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.supplier-approval-information ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 22px;
+  margin: 13px 0 0;
+  padding-left: 20px;
+  color: #b3c4d9;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.supplier-application-form {
+  margin-bottom: 20px;
+  padding: 23px;
+}
+
+.supplier-application-form > h3 {
+  margin: 0 0 7px;
+  font-size: 17px;
+}
+
+.supplier-application-form > .welcome-description {
+  margin-bottom: 19px;
+  color: #a9bad0;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.supplier-application-form .manufacturer-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 19px;
+  margin-bottom: 19px;
+}
+
+.supplier-application-form .manufacturer-field {
+  min-width: 0;
+  gap: 7px;
+  color: #c5d4e6;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.supplier-application-form .manufacturer-field input,
+.supplier-application-form .manufacturer-field select,
+.supplier-application-form .manufacturer-field textarea {
+  min-width: 0;
+  min-height: 41px;
+  box-sizing: border-box;
+  border: 1px solid #354c69;
+  border-radius: 7px;
+  background: #091526;
+  color: #edf4fc;
+  font-size: 11px;
+}
+
+.supplier-application-form .manufacturer-field input:focus,
+.supplier-application-form .manufacturer-field select:focus,
+.supplier-application-form .manufacturer-field textarea:focus {
+  border-color: #5b9be8;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(72, 139, 220, 0.12);
+}
+
+.supplier-application-form .manufacturer-field small {
+  color: #8fa5bf;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.supplier-application-form .manufacturer-field input[type="checkbox"] {
+  width: 15px;
+  min-height: 15px;
+  accent-color: #428de2;
+}
+
+.supplier-application-form .manufacturer-evidence {
+  margin: 20px 0;
+  padding: 19px;
+  border: 1px solid #344d6b;
+  border-radius: 10px;
+  background: rgba(8, 20, 36, 0.6);
+}
+
+.supplier-application-form .manufacturer-evidence h3 {
+  margin: 0 0 7px;
+  color: #e8f1fc;
+  font-size: 14px;
+}
+
+.supplier-application-form .manufacturer-evidence p {
+  color: #a9bad0;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.supplier-application-form .manufacturer-evidence input[type="file"] {
+  padding: 9px;
+  font-size: 10px;
+}
+
+.supplier-application-form > button[type="submit"] {
+  min-height: 43px;
+  padding: 0 22px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.supplier-directory-panel {
+  padding: 21px;
+}
+
+.supplier-directory-panel .manufacturer-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.supplier-directory-panel .manufacturer-card {
+  border: 1px solid #2c415c;
+  border-radius: 10px;
+  background: #111f32;
+}
+
+@media (max-width: 760px) {
+  .supplier-approval-information ol {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .supplier-directory-panel .manufacturer-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .customer-registration-page {
+    place-items: start center;
+    padding: 15px 12px;
+  }
+
+  .customer-registration-card {
+    padding: 21px 17px;
+    border-radius: 12px;
+  }
+
+  .customer-registration-form {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .customer-registration-submit {
+    grid-column: auto;
+  }
+
+  .supplier-registration-page {
+    padding: 17px 12px;
+  }
+
+  .supplier-registration-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .supplier-registration-heading > button {
+    width: 100%;
+  }
+
+  .supplier-application-form {
+    padding: 17px 13px;
+  }
+
+  .supplier-application-form .manufacturer-form-grid,
+  .supplier-directory-panel .manufacturer-list {
+    grid-template-columns: 1fr;
+  }
+
+  .supplier-application-form .manufacturer-evidence {
+    padding: 14px;
+  }
+
+  .supplier-directory-panel {
+    padding: 16px 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .customer-registration-input,
+  .customer-registration-submit {
+    transition: none;
+  }
+}

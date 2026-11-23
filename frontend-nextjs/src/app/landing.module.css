@@ -993,3 +993,264 @@
     font-size: 19px;
   }
 }
+
+/* DAY 4 — LANDING PAGE PRESENTATION REFINEMENTS */
+
+.page {
+  scroll-behavior: smooth;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  min-height: 74px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 4px 18px rgba(16, 43, 80, 0.035);
+}
+
+.brandIcon {
+  box-shadow: 0 5px 13px rgba(8, 101, 237, 0.2);
+}
+
+.nav a {
+  transition: color 0.2s ease;
+}
+
+.hero {
+  min-height: 430px;
+  padding-top: 55px;
+  padding-bottom: 55px;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(8, 101, 237, 0.09), transparent 32%),
+    linear-gradient(115deg, #eff6ff, #ffffff 75%);
+}
+
+.heroTitle {
+  line-height: 1.04;
+}
+
+.heroDescription {
+  max-width: 550px;
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.heroVisual {
+  max-width: 490px;
+  height: 285px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 22px 55px rgba(16, 43, 80, 0.16);
+}
+
+.section,
+.benefitsSection,
+.capabilitiesSection,
+.sourcingSection,
+.faqSection {
+  scroll-margin-top: 90px;
+}
+
+.section,
+.capabilitiesSection {
+  padding-top: 72px;
+  padding-bottom: 72px;
+}
+
+.step,
+.benefit,
+.capabilityCard,
+.accountTypeCard,
+.faqItem,
+.sourcingFacts div {
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.step:hover,
+.capabilityCard:hover,
+.sourcingFacts div:hover {
+  transform: translateY(-3px);
+  border-color: #b5cff0;
+  box-shadow: 0 14px 30px rgba(16, 43, 80, 0.075);
+}
+
+.accountTypesSection {
+  padding-top: 76px;
+  padding-bottom: 76px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(8, 101, 237, 0.055), transparent 30%),
+    #f7faff;
+}
+
+.accountTypeCard {
+  position: relative;
+  overflow: hidden;
+  padding: 34px;
+  border-color: #dce7f5;
+  box-shadow: 0 12px 32px rgba(16, 43, 80, 0.065);
+}
+
+.accountTypeCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #0865ed, #66a8ff);
+}
+
+.accountTypeCard p {
+  min-height: 88px;
+  line-height: 1.85;
+}
+
+.accountTypeButton {
+  min-height: 50px;
+  box-shadow: 0 6px 15px rgba(8, 101, 237, 0.14);
+}
+
+.capabilityCard {
+  box-shadow: 0 10px 30px rgba(16, 43, 80, 0.055);
+}
+
+.sourcingSection {
+  padding-top: 75px;
+  padding-bottom: 75px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(8, 101, 237, 0.06), transparent 30%),
+    #f5f9ff;
+}
+
+.businessModelSection {
+  position: relative;
+  overflow: hidden;
+  padding: 58px 8%;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(80, 151, 255, 0.2), transparent 32%),
+    linear-gradient(115deg, #102e5b, #071d40);
+  color: #ffffff;
+}
+
+.businessModelSection h2 {
+  max-width: 850px;
+  font-size: clamp(25px, 3vw, 36px);
+  line-height: 1.25;
+  letter-spacing: -0.8px;
+}
+
+.businessModelSection p {
+  max-width: 790px;
+  color: #d1def1;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.businessModelLabel {
+  color: #9fc8ff;
+  letter-spacing: 1.5px;
+}
+
+.cta {
+  box-shadow: 0 18px 40px rgba(7, 29, 64, 0.18);
+}
+
+.footer {
+  background: #fbfdff;
+}
+
+@media (max-width: 1000px) {
+  .hero {
+    min-height: 390px;
+  }
+
+  .heroVisual {
+    height: 245px;
+  }
+
+  .accountTypeCard {
+    padding: 27px;
+  }
+}
+
+@media (max-width: 760px) {
+  .header {
+    position: relative;
+    gap: 12px;
+  }
+
+  .hero {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .heroVisual {
+    max-width: 100%;
+    height: 210px;
+  }
+
+  .section,
+  .capabilitiesSection {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .accountTypesSection {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .accountTypeCard {
+    padding: 25px;
+  }
+
+  .accountTypeCard p {
+    min-height: 0;
+  }
+
+  .sourcingSection {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .businessModelSection {
+    padding: 42px 6%;
+  }
+
+  .businessModelSection h2 {
+    font-size: 25px;
+  }
+}
+
+@media (max-width: 420px) {
+  .heroVisual {
+    height: 175px;
+  }
+
+  .accountTypeCard {
+    padding: 21px;
+  }
+
+  .businessModelSection h2 {
+    font-size: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page {
+    scroll-behavior: auto;
+  }
+
+  .step,
+  .capabilityCard,
+  .accountTypeCard,
+  .faqItem,
+  .sourcingFacts div,
+  .primaryButton {
+    transition: none;
+  }
+}

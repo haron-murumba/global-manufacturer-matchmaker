@@ -295,6 +295,7 @@ try {
 
   return (
     <main
+      className="admin-dashboard"
       style={{
         maxWidth: "1100px",
         margin: "auto",
@@ -946,6 +947,302 @@ try {
 
         </>
       )}
+
+      <style jsx global>{`
+        .admin-dashboard {
+          width: min(100% - 32px, 1240px) !important;
+          max-width: 1240px !important;
+          padding: 34px 0 !important;
+          color: #e7edf7 !important;
+        }
+
+        .admin-dashboard,
+        .admin-dashboard * {
+          box-sizing: border-box;
+        }
+
+        .admin-dashboard > a {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          color: #8dbbff !important;
+          font-size: 13px;
+          font-weight: 600;
+          transition: color 0.2s ease;
+        }
+
+        .admin-dashboard > a:hover {
+          color: #c2dcff !important;
+        }
+
+        .admin-dashboard > div:first-of-type {
+          margin: 28px 0 !important;
+          padding: 28px 30px;
+          border: 1px solid #263b59;
+          border-radius: 16px;
+          background:
+            radial-gradient(ellipse at top right, rgba(37, 99, 235, 0.16), transparent 55%),
+            linear-gradient(135deg, #14243a, #101b2c);
+        }
+
+        .admin-dashboard > div:first-of-type h1 {
+          margin: 8px 0 10px;
+          color: #f4f7fc;
+          font-size: clamp(27px, 4vw, 36px);
+          font-weight: 750;
+          letter-spacing: -1.1px;
+        }
+
+        .admin-dashboard > div:first-of-type p:last-child {
+          max-width: 650px;
+          line-height: 1.7;
+          font-size: 13px;
+        }
+
+        .admin-dashboard > p {
+          padding: 12px 15px;
+          border-radius: 9px;
+          line-height: 1.5;
+          font-size: 13px;
+        }
+
+        .admin-dashboard > form {
+          width: 100%;
+          max-width: 440px !important;
+          padding: 30px !important;
+          border: 1px solid #293e5d;
+          border-radius: 15px !important;
+          background: linear-gradient(145deg, #142238, #101b2d) !important;
+          box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-dashboard h2 {
+          color: #edf3fc;
+          font-size: 19px;
+          font-weight: 700;
+          letter-spacing: -0.35px;
+          line-height: 1.4;
+        }
+
+        .admin-dashboard h3 {
+          color: #edf3fc;
+          font-size: 16px;
+          font-weight: 700;
+          line-height: 1.5;
+        }
+
+        .admin-dashboard h4 {
+          color: #dce8f8;
+          font-size: 13px;
+          font-weight: 700;
+        }
+
+        .admin-dashboard p {
+          line-height: 1.65;
+          overflow-wrap: anywhere;
+          font-size: 13px;
+        }
+
+        .admin-dashboard input,
+        .admin-dashboard textarea {
+          width: 100%;
+          min-height: 43px;
+          padding: 11px 13px !important;
+          border: 1px solid #344966 !important;
+          border-radius: 8px !important;
+          background: #0b1728 !important;
+          color: #edf4ff !important;
+          font-size: 13px;
+          outline: none;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .admin-dashboard textarea {
+          min-height: 75px;
+        }
+
+        .admin-dashboard input:focus,
+        .admin-dashboard textarea:focus {
+          border-color: #5795ed !important;
+          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+        }
+
+        .admin-dashboard button {
+          min-height: 39px;
+          padding: 10px 15px !important;
+          border: 1px solid transparent !important;
+          border-radius: 8px !important;
+          background: linear-gradient(135deg, #3478e5, #2563c9) !important;
+          color: white !important;
+          font-size: 12px;
+          font-weight: 650;
+          transition: transform 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
+        }
+
+        .admin-dashboard button:hover:not(:disabled) {
+          filter: brightness(1.12);
+          transform: translateY(-1px);
+        }
+
+        .admin-dashboard button:disabled {
+          cursor: not-allowed;
+          opacity: 0.55;
+        }
+
+        .admin-dashboard > section,
+        .admin-dashboard > article {
+          min-width: 0;
+        }
+
+        .admin-dashboard > section {
+          padding: 22px;
+          border: 1px solid #263a56;
+          border-radius: 14px;
+          background: #111e31;
+        }
+
+        .admin-dashboard > section > h2 {
+          margin-top: 0;
+        }
+
+        .admin-dashboard > section > div {
+          min-width: 0;
+        }
+
+        .admin-dashboard > article {
+          margin: 16px 0;
+          padding: 24px;
+          border: 1px solid #2a3e5a;
+          border-radius: 14px;
+          background: linear-gradient(145deg, #142238, #101b2d);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.13);
+        }
+
+        .admin-dashboard > article > h3 {
+          margin: 0 0 7px;
+          font-size: 18px;
+        }
+
+        .admin-dashboard > article > p {
+          margin: 7px 0;
+          color: #b4c2d5;
+        }
+
+        .admin-dashboard > article > section {
+          border-color: #2b415f !important;
+          border-radius: 10px !important;
+          background: #0c192b !important;
+        }
+
+        .admin-dashboard > article > section p {
+          margin: 7px 0;
+          color: #b8c7da;
+        }
+
+        .admin-dashboard > article > section strong {
+          color: #e4efff;
+        }
+
+        .admin-dashboard > article > label {
+          display: block;
+          max-width: 600px;
+          color: #c6d3e5;
+          font-size: 12px;
+          line-height: 1.7;
+        }
+
+        .admin-dashboard > article > div {
+          align-items: center;
+        }
+
+        .admin-dashboard > section > article {
+          margin-top: 15px;
+          padding: 20px;
+          border: 1px solid #2b405d;
+          border-radius: 11px;
+          background: #0d192b;
+        }
+
+        .admin-dashboard > section > article h3 {
+          margin-top: 0;
+        }
+
+        .admin-dashboard > section > article p {
+          color: #b4c2d5;
+        }
+
+        .admin-dashboard > section > article > section {
+          border-color: #2b415f !important;
+          border-radius: 9px !important;
+          background: #111f33 !important;
+        }
+
+        .admin-dashboard > section > article > label {
+          display: block;
+          max-width: 600px;
+          color: #c6d3e5;
+          font-size: 12px;
+        }
+
+        .admin-dashboard a:not(:first-child) {
+          color: #8dbbff;
+        }
+
+        @media (max-width: 700px) {
+          .admin-dashboard {
+            width: min(100% - 24px, 1240px) !important;
+            padding: 20px 0 !important;
+          }
+
+          .admin-dashboard > div:first-of-type {
+            padding: 21px 18px;
+            margin: 20px 0 !important;
+          }
+
+          .admin-dashboard > form {
+            padding: 21px !important;
+          }
+
+          .admin-dashboard > section,
+          .admin-dashboard > article {
+            padding: 17px;
+          }
+
+          .admin-dashboard > section > article {
+            padding: 15px;
+          }
+
+          .admin-dashboard button {
+            max-width: 100%;
+            white-space: normal;
+          }
+        }
+
+        @media (max-width: 420px) {
+          .admin-dashboard h2 {
+            font-size: 17px;
+          }
+
+          .admin-dashboard > article > div {
+            align-items: stretch;
+          }
+
+          .admin-dashboard > article button,
+          .admin-dashboard > section button {
+            width: 100%;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .admin-dashboard *,
+          .admin-dashboard *::before,
+          .admin-dashboard *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+          }
+        }
+      `}</style>
+
     </main>
   );
 }

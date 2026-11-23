@@ -325,12 +325,17 @@ export default function HomePage() {
       </section>
 
       <section className={styles.businessModelSection}>
-        <span className={styles.businessModelLabel}>GMM BUSINESS PROPOSITION</span>
-        <h2>$1,200 per product sourcing project</h2>
+        <span className={styles.businessModelLabel}>
+          GMM BUSINESS PROPOSITION
+        </span>
+        <h2>$1,200 proposed price per product sourcing project</h2>
         <p>
-          A defined sourcing-project service model focused on connecting
-          product requirements with suitable manufacturing partners and
-          organizing the quotation process.
+          GMM is developing a structured sourcing service that helps
+          businesses identify suitable manufacturing partners, coordinate
+          supplier quotations and compare available offers. The proposed
+          $1,200 price is being evaluated through customer discovery and
+          controlled pilot projects. Final pricing will depend on the
+          agreed sourcing scope.
         </p>
       </section>
 

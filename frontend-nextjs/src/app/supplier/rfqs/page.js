@@ -760,6 +760,7 @@ export default function SupplierRFQPage() {
                     </label>
                     <input
                       type="text"
+                      maxLength={120}
                       value={form.leadTime}
                       onChange={(e) =>
                         setForm({ ...form, leadTime: e.target.value })
@@ -776,6 +777,7 @@ export default function SupplierRFQPage() {
                   </label>
                   <input
                     type="text"
+                    maxLength={500}
                     value={form.paymentTerms}
                     onChange={(e) =>
                       setForm({ ...form, paymentTerms: e.target.value })
@@ -791,6 +793,7 @@ export default function SupplierRFQPage() {
                   </label>
                   <textarea
                     rows={3}
+                    maxLength={2000}
                     value={form.notes}
                     onChange={(e) =>
                       setForm({ ...form, notes: e.target.value })
