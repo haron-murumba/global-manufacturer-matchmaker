@@ -61,7 +61,7 @@ const COUNTRIES_BY_REGION = {
     'Luxembourg', 'Malta', 'Moldova', 'Monaco', 'Montenegro', 'Netherlands',
     'North Macedonia', 'Norway', 'Poland', 'Portugal', 'Romania', 'Russia',
     'San Marino', 'Serbia', 'Slovakia', 'Slovenia', 'Spain', 'Sweden',
-    'Switzerland', 'Ukraine', 'United Kingdom', 'Vatican City',
+    'Switzerland', 'Turkey', 'Ukraine', 'United Kingdom', 'Vatican City',
   ],
   'North America': [
     'Antigua and Barbuda', 'Bahamas', 'Barbados', 'Belize', 'Canada',
@@ -87,14 +87,26 @@ function canonicalCountryName(value) {
   return COUNTRY_ALIASES[normalized] || normalized;
 }
 
-const COUNTRY_REGION_LOOKUP = Object.fromEntries(
-  Object.entries(COUNTRIES_BY_REGION).flatMap(([region, countries]) =>
-    countries.map((country) => [canonicalCountryName(country), region])
-  )
-);
+const COUNTRY_REGION_LOOKUP = {};
+
+for (const [region, countries] of Object.entries(COUNTRIES_BY_REGION)) {
+  for (const country of countries) {
+    const canonical = canonicalCountryName(country);
+
+    if (!COUNTRY_REGION_LOOKUP[canonical]) {
+      COUNTRY_REGION_LOOKUP[canonical] = [];
+    }
+
+    COUNTRY_REGION_LOOKUP[canonical].push(region);
+  }
+}
+
+function getCountryRegions(country) {
+  return COUNTRY_REGION_LOOKUP[canonicalCountryName(country)] || [];
+}
 
 function getCountryRegion(country) {
-  return COUNTRY_REGION_LOOKUP[canonicalCountryName(country)] || null;
+  return getCountryRegions(country)[0] || null;
 }
 
 function matchesProjectGeography(project, manufacturer) {
@@ -106,7 +118,7 @@ function matchesProjectGeography(project, manufacturer) {
   }
 
   if (preferredRegion) {
-    return getCountryRegion(manufacturer.country) === preferredRegion;
+    return getCountryRegions(manufacturer.country).includes(preferredRegion);
   }
 
   return true;
@@ -116,5 +128,6 @@ module.exports = {
   normalizeCountryName,
   canonicalCountryName,
   getCountryRegion,
+  getCountryRegions,
   matchesProjectGeography,
 };

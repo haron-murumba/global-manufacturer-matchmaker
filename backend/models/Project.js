@@ -65,12 +65,8 @@ const projectSchema = new mongoose.Schema(
       type: String,
       enum: [
         "",
-        "Africa",
         "Asia",
         "Europe",
-        "North America",
-        "South America",
-        "Oceania",
       ],
       default: "",
     },

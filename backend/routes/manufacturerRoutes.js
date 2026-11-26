@@ -29,7 +29,7 @@ const {
 } = require('../services/manufacturerMatching');
 const {
   canonicalCountryName,
-  getCountryRegion,
+  getCountryRegions,
 } = require('../services/manufacturerGeography');
 
 const evidenceStorage = multer.memoryStorage();
@@ -340,13 +340,13 @@ router.get('/match/:projectId', customerAuth, async (req, res) => {
       }
 
       if (preferredRegion) {
-        const manufacturerRegion = getCountryRegion(match.country);
-        const matchesRegion = manufacturerRegion === preferredRegion;
+        const manufacturerRegions = getCountryRegions(match.country);
+        const matchesRegion = manufacturerRegions.includes(preferredRegion);
 
         if (!matchesRegion) {
           locationExcluded.push({
             ...match,
-            locationExclusionReason: manufacturerRegion
+            locationExclusionReason: manufacturerRegions.length
               ? 'Outside the preferred manufacturing region'
               : 'Manufacturer country could not be confidently classified',
           });

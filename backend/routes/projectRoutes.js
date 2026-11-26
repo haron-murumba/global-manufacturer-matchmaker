@@ -293,7 +293,7 @@ router.post('/mine', customerAuth, upload.single('cadFile'), async (req, res) =>
       });
     }
 
-    const allowedRegions = ["", "Africa", "Asia", "Europe", "North America", "South America", "Oceania"];
+    const allowedRegions = ["", "Asia", "Europe"];
     const preferredRegion = String(req.body.preferredRegion || "").trim();
     const preferredCountry = String(req.body.preferredCountry || "").trim();
 
@@ -699,7 +699,7 @@ router.put('/mine/:id', customerAuth, upload.single('cadFile'), async (req, res)
       });
     }
 
-    const allowedRegions = ["", "Africa", "Asia", "Europe", "North America", "South America", "Oceania"];
+    const allowedRegions = ["", "Asia", "Europe"];
 
     if (req.body.preferredRegion !== undefined) {
       const region = String(req.body.preferredRegion || "").trim();
