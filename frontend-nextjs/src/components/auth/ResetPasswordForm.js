@@ -5,13 +5,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { resetAccountPassword } from "@/lib/api";
 
-export default function ResetPasswordForm() {
+export default function ResetPasswordForm({ accountType: accountTypeOverride }) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
   const token = searchParams.get("token") || "";
   const accountType =
-    searchParams.get("type") === "supplier" ? "supplier" : "customer";
+    accountTypeOverride ||
+    (searchParams.get("type") === "supplier" ? "supplier" : "customer");
   const isSupplier = accountType === "supplier";
 
   const [password, setPassword] = useState("");

@@ -39,7 +39,7 @@ const topics = [
     title: "Track quotations and responses",
     description:
       "Follow RFQ response statuses and review quotations submitted by suppliers. Compare the actual submitted prices, quantities, lead times and other available terms before making a decision.",
-    link: "/response-tracking",
+    link: "/customer/rfq",
     linkText: "Track responses",
   },
   {

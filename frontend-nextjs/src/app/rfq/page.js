@@ -23,6 +23,16 @@ const emptyForm = {
   specifications: "",
 };
 
+function isQuotationDeadlinePassed(value, now = new Date()) {
+  if (!value) return false;
+
+  const deadline = new Date(value);
+  if (Number.isNaN(deadline.getTime())) return false;
+
+  deadline.setUTCHours(23, 59, 59, 999);
+  return now > deadline;
+}
+
 function RFQContent() {
   const searchParams = useSearchParams();
   const selectedRfqId = searchParams.get("rfqId");
@@ -380,11 +390,11 @@ function RFQContent() {
                 </p>
               ) : matchingLoading ? (
                 <p className="muted">
-                  Checking verified manufacturers against this project's material and process...
+                  Checking verified manufacturers against this project&apos;s material and process...
                 </p>
               ) : compatibleManufacturers.length === 0 ? (
                 <p className="muted">
-                  No verified manufacturers currently match this project's required material and manufacturing process.
+                  No verified manufacturers currently match this project&apos;s required material and manufacturing process.
                 </p>
               ) : (
                 <div className="supplier-grid">
@@ -482,9 +492,9 @@ function RFQContent() {
                     (item) => item.status === "Pending"
                   ).length;
 
-                  const deadlinePassed =
-                    rfq.quotationDeadline &&
-                    new Date() > new Date(rfq.quotationDeadline);
+                  const deadlinePassed = isQuotationDeadlinePassed(
+                    rfq.quotationDeadline
+                  );
 
                   if (pendingCount > 0 && !deadlinePassed) {
                     return (
@@ -573,7 +583,9 @@ function RFQContent() {
                                   ) &&
                                   (
                                     !rfq.quotationDeadline ||
-                                    new Date() <= new Date(rfq.quotationDeadline)
+                                    !isQuotationDeadlinePassed(
+                                      rfq.quotationDeadline
+                                    )
                                   )
                                 )
                               }

@@ -1,11 +1,40 @@
 const mongoose = require("mongoose");
 
+const verificationEvidenceSnapshotSchema = new mongoose.Schema(
+  {
+    documentType: String,
+    capabilityType: String,
+    capabilityValue: String,
+    reviewStatus: String,
+    uploadedAt: Date,
+    reviewedAt: Date,
+  },
+  { _id: false }
+);
+
+const verificationSnapshotSchema = new mongoose.Schema(
+  {
+    capturedAt: { type: Date, default: Date.now },
+    companyName: String,
+    country: String,
+    verificationStatus: String,
+    verificationSubmittedAt: Date,
+    reviewedAt: Date,
+    evidence: [verificationEvidenceSnapshotSchema],
+  },
+  { _id: false }
+);
+
 const supplierQuotationSchema = new mongoose.Schema(
   {
     manufacturer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Manufacturer",
       required: true,
+    },
+    verificationSnapshot: {
+      type: verificationSnapshotSchema,
+      default: undefined,
     },
     status: {
       type: String,

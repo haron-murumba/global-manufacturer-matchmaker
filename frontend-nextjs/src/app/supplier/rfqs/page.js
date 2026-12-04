@@ -27,6 +27,7 @@ export default function SupplierRFQPage() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationLoading, setNotificationLoading] = useState(false);
   const [notificationError, setNotificationError] = useState("");
+  const [currentTime, setCurrentTime] = useState(0);
 
   const [form, setForm] = useState({
     unitPrice: "",
@@ -91,6 +92,18 @@ export default function SupplierRFQPage() {
       loadNotifications(token);
     });
   }, [router, loadRFQs, loadNotifications]);
+
+  useEffect(() => {
+    const updateCurrentTime = () => setCurrentTime(Date.now());
+
+    const initialUpdate = setTimeout(updateCurrentTime, 0);
+    const intervalId = setInterval(updateCurrentTime, 60_000);
+
+    return () => {
+      clearTimeout(initialUpdate);
+      clearInterval(intervalId);
+    };
+  }, []);
 
   async function handleMarkNotificationRead(notificationId) {
     const token = localStorage.getItem("manufacturerToken");
@@ -363,7 +376,7 @@ export default function SupplierRFQPage() {
             </p>
           ) : notifications.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-700 py-7 text-center">
-              <p className="text-sm text-slate-300">You're all caught up.</p>
+              <p className="text-sm text-slate-300">You&apos;re all caught up.</p>
               <p className="mt-1 text-xs text-slate-500">
                 Supplier updates will appear here.
               </p>
@@ -475,9 +488,21 @@ export default function SupplierRFQPage() {
                 const status = rfq.quotation?.status || "Pending";
                 const rfqClosed =
                   rfq.status === "Completed" || rfq.status === "Cancelled";
+                const quotationDeadline = rfq.quotationDeadline
+                  ? new Date(rfq.quotationDeadline)
+                  : null;
+
+                if (
+                  quotationDeadline &&
+                  !Number.isNaN(quotationDeadline.getTime())
+                ) {
+                  quotationDeadline.setUTCHours(23, 59, 59, 999);
+                }
+
                 const deadlinePassed = Boolean(
-                  rfq.quotationDeadline &&
-                  new Date(rfq.quotationDeadline).getTime() <= Date.now()
+                  quotationDeadline &&
+                  !Number.isNaN(quotationDeadline.getTime()) &&
+                  currentTime > quotationDeadline.getTime()
                 );
                 const displayStatus = rfq.isAwarded
                   ? (rfq.awardOutcome ||

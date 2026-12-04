@@ -68,7 +68,7 @@ const faqs = [
   {
     question: "Are manufacturers verified?",
     answer:
-      "Manufacturers can register on the platform and undergo an administrator review before receiving verified status.",
+      "Manufacturers submit a company application with their business and production details. The GMM team reviews each application. Approved manufacturers receive verified status and instructions to activate supplier access.",
   },
   {
     question: "Can I request and compare quotations?",
@@ -78,7 +78,7 @@ const faqs = [
   {
     question: "How do manufacturers join GMM?",
     answer:
-      "Manufacturers can register through the Manufacturer Portal and submit their business and production details for review.",
+      "Manufacturers can apply from the Manufacturers page by selecting Apply as a Manufacturing Partner and submitting their company profile and supporting information. The GMM team reviews the application before supplier access is approved.",
   },
 ];
 
@@ -100,6 +100,7 @@ export default function HomePage() {
           <a href="#home">Home</a>
           <a href="#how-it-works">How It Works</a>
           <Link href="/manufacturers">Manufacturers</Link>
+          <Link href="/supplier/login">Supplier Login</Link>
           <a href="#capabilities">Capabilities</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -168,7 +169,7 @@ export default function HomePage() {
         <div className={styles.accountTypesGrid}>
           <article className={styles.accountTypeCard}>
             <span className={styles.accountTypeIcon}>01</span>
-            <h3>I'm a Customer</h3>
+            <h3>I&apos;m a Customer</h3>
             <p>
               Find suitable manufacturing partners, create sourcing projects,
               upload technical documents and manage quotation requests.
@@ -183,7 +184,7 @@ export default function HomePage() {
 
           <article className={styles.accountTypeCard}>
             <span className={styles.accountTypeIcon}>02</span>
-            <h3>I'm a Manufacturer</h3>
+            <h3>I&apos;m a Manufacturer</h3>
             <p>
               Submit your company profile, manufacturing processes,
               materials, production capabilities and supporting documents
@@ -367,7 +368,7 @@ export default function HomePage() {
           </p>
         </div>
         <Link href="/register" className={styles.ctaButton}>
-          Get Started Free →
+          Create Customer Account →
         </Link>
       </section>
 

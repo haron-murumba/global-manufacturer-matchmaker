@@ -345,7 +345,6 @@ export default function ManufacturersPage() {
                   <p>
                     Materials: {(manufacturer.materials || []).join(", ") || "Not specified"}
                   </p>
-                  <p>Email: {manufacturer.contactEmail || "Not provided"}</p>
                 </div>
 
                 <span className="status status-under-review">

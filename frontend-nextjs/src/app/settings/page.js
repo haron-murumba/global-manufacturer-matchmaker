@@ -85,7 +85,7 @@ export default function SettingsPage() {
           <div className={styles.message}>Loading your account details…</div>
         ) : error ? (
           <div className={styles.error}>
-            <strong>We couldn't load your account.</strong>
+            <strong>We couldn&apos;t load your account.</strong>
             <p>{error}</p>
             <button onClick={() => window.location.reload()}>
               Try again

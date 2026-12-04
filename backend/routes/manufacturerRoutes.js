@@ -255,7 +255,8 @@ router.get("/", async (req, res) => {
         '-reviewedBy ' +
         '-reviewedAt ' +
         '-reviewNotes ' +
-        '-rejectionReason'
+        '-rejectionReason ' +
+        '-contactEmail'
       )
       .sort({ createdAt: -1 });
 

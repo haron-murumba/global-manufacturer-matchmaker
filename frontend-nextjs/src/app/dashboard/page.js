@@ -19,24 +19,21 @@ const navigation = [
       "My Projects",
       "Manufacturers",
       "RFQ Manager",
-      "Response Tracking",
     ],
   },
   {
     section: "MANAGEMENT",
-    items: ["Admin Dashboard", "Settings"],
+    items: ["Settings"],
   },
 ];
 
-const icons = ["▦", "▤", "◈", "↗", "◷", "♙", "⚙"];
+const icons = ["▦", "▤", "◈", "↗", "⚙"];
 
 const routes = {
   Dashboard: "/dashboard",
   "My Projects": "/projects",
   Manufacturers: "/manufacturers",
   "RFQ Manager": "/customer/rfq",
-  "Response Tracking": "/response-tracking",
-  "Admin Dashboard": "/admin",
   Settings: "/settings",
   "Help Center": "/help",
 };
@@ -198,11 +195,14 @@ export default function Home() {
     href: "/manufacturers",
   },
   {
-    label: "Latest Project Matches",
+    label: "Matches for Selected Project",
     value: loading ? "—" : matches.length,
-    detail: "Manufacturers matched",
+    detail: "Compatible manufacturers for the selected project",
     icon: "✓",
-    href: "/projects",
+    href:
+      matchingProject?._id && matchingProject.status === "Ready for Matching"
+        ? `/projects/${matchingProject._id}/matching`
+        : "/projects",
   },
 
 
@@ -460,44 +460,20 @@ export default function Home() {
               <span className="partner-invite-kicker">
                 GMM MANUFACTURING NETWORK
               </span>
-              <h2>Become a Manufacturing Partner</h2>
+              <h2>Manufacture with GMM</h2>
               <p>
                 Does your company manufacture products for other businesses?
-                Apply to join the GMM verified supplier network and connect
-                with businesses seeking manufacturing expertise.
+                Apply to join the GMM manufacturing network and connect with
+                businesses seeking manufacturing expertise.
               </p>
-
-              <div className="partner-invite-steps">
-                <div className="partner-invite-step">
-                  <span>01</span>
-                  <div>
-                    <strong>Submit your company profile</strong>
-                    <small>Share your processes, materials and capabilities.</small>
-                  </div>
-                </div>
-                <div className="partner-invite-step">
-                  <span>02</span>
-                  <div>
-                    <strong>Complete verification</strong>
-                    <small>GMM reviews your application and supporting evidence.</small>
-                  </div>
-                </div>
-                <div className="partner-invite-step">
-                  <span>03</span>
-                  <div>
-                    <strong>Activate supplier access</strong>
-                    <small>Approved manufacturers receive account activation instructions.</small>
-                  </div>
-                </div>
-              </div>
             </div>
 
             <div className="partner-invite-action">
               <div className="partner-invite-icon">◈</div>
               <strong>A separate manufacturer account</strong>
               <p>
-                Your customer workspace remains unchanged. Supplier access
-                requires a separate application and approval.
+                Supplier access requires a separate application and approval.
+                Your customer workspace remains unchanged.
               </p>
               <Link href="/manufacturers" className="partner-invite-button">
                 Apply as a Manufacturing Partner →
@@ -545,7 +521,17 @@ export default function Home() {
                     {projects.slice(0, 5).map((project) => (
                       <tr key={project._id}>
                         <td>
-                          <strong>{project.productName}</strong>
+                          <Link
+                            href={
+                              project.specificationStatus === "Confirmed" &&
+                              project.status === "Ready for Matching"
+                                ? `/projects/${project._id}/matching`
+                                : `/projects/${project._id}/review`
+                            }
+                            className="project-name-link"
+                          >
+                            {project.productName}
+                          </Link>
                           <span className="table-subtitle">
                             {project.material ||
                               "Material not specified"}
@@ -574,393 +560,167 @@ export default function Home() {
               </div>
             </article>
 
-            <article className="panel matching-panel">
+            <article className="panel matching-panel dashboard-matching-summary">
               <div className="panel-heading">
                 <div>
                   <h3>Matching Overview</h3>
-                  <p>
-                    Live manufacturer compatibility results
-                  </p>
+                  <p>Compatibility summary for your selected project</p>
                 </div>
                 <span className="overview-icon">◈</span>
               </div>
 
+              {loading && <p>Loading matching results...</p>}
+
+              {!loading && !projects.length && (
+                <div className="dashboard-summary-empty">
+                  <strong>Start with your first project</strong>
+                  <p>Create a project and confirm its specifications to see compatible manufacturers.</p>
+                  <Link href="/projects/new" className="text-button">
+                    Create a project →
+                  </Link>
+                </div>
+              )}
+
+              {!loading && projects.length > 0 && !matchingProject && (
+                <div className="dashboard-summary-empty">
+                  <strong>Specifications need confirmation</strong>
+                  <p>Review and confirm a project&apos;s specifications before manufacturer matching can begin.</p>
+                  <Link href="/projects" className="text-button">
+                    Review your projects →
+                  </Link>
+                </div>
+              )}
+
               {!loading && matchingProject && (
                 <>
-                  <div className="location-match-summary">
-                    <h4>Geographic preference</h4>
-
+                  <div className="dashboard-match-project">
+                    <span>SELECTED PROJECT</span>
+                    <strong>{matchingProject.productName}</strong>
                     <p>
-                      <strong>Preferred location:</strong>{" "}
                       {locationPreference?.preferredCountry ||
                         locationPreference?.preferredRegion ||
                         "No geographic restriction"}
                     </p>
-
-                    {locationPreference?.active ? (
-                      <>
-                        <p>
-                          <strong>Technically compatible:</strong>{" "}
-                          {technicallyCompatibleCount}
-                        </p>
-                        <p>
-                          <strong>Matches within preferred location:</strong>{" "}
-                          {matches.length}
-                        </p>
-                        <p>
-                          <strong>Excluded by location:</strong>{" "}
-                          {locationExcluded.length}
-                        </p>
-                        <small>
-                          Geographic preferences filter technically compatible
-                          manufacturers; they do not change the manufacturing
-                          suitability score.
-                        </small>
-                      </>
-                    ) : (
-                      <p>
-                        All technically compatible manufacturers are considered
-                        regardless of location.
-                      </p>
-                    )}
                   </div>
 
-                  {matches.length > 0 ? (
-                    <>
-                      <div className="match-score">
-                        <div className="score-number">
-                          {bestMatch ? bestMatch.matchScore : 0}
-                          <span>%</span>
-                        </div>
-
-                        <div>
-                          <strong>Best compatible match</strong>
-                          <p>{matchingProject.productName}</p>
-                        </div>
-                      </div>
-
-                      <div className="progress-track">
-                        <div
-                          className="progress-fill"
-                          style={{
-                            width: `${bestMatch ? bestMatch.matchScore : 0}%`,
-                          }}
-                        />
-                      </div>
-
-                      {matches.slice(0, 3).map((match) => (
-                        <div
-                          className="match-details"
-                          key={match.manufacturerId}
-                        >
-                          <span>{match.companyName}</span>
-                          <strong>{match.matchScore}% match</strong>
-                        </div>
-                      ))}
-                    </>
+                  {matchError ? (
+                    <div className="dashboard-summary-empty">
+                      <strong>Matching results could not be loaded</strong>
+                      <p>{matchError}</p>
+                    </div>
                   ) : (
-                    <div className="matching-empty-state">
-                      {technicallyCompatibleCount > 0 && locationPreference?.active ? (
-                        <>
-                          <strong>
-                            No technically compatible manufacturers match your preferred location
+                    <>
+                      <div className="dashboard-match-counts">
+                        <div>
+                          <strong>{technicallyCompatibleCount}</strong>
+                          <span>Technically compatible</span>
+                        </div>
+                        <div>
+                          <strong>{matches.length}</strong>
+                          <span>Within preferred location</span>
+                        </div>
+                        <div>
+                          <strong>{locationExcluded.length}</strong>
+                          <span>Excluded by location</span>
+                        </div>
+                      </div>
+
+                      {bestMatch ? (
+                        <div className="dashboard-best-match">
+                          <div>
+                            <span>BEST COMPATIBLE MATCH</span>
+                            <strong>{bestMatch.companyName}</strong>
+                          </div>
+                          <strong className="dashboard-best-score">
+                            {bestMatch.matchScore}%
                           </strong>
-                          <p>
-                            {technicallyCompatibleCount} technically compatible
-                            manufacturer(s) were found, but none are located in
-                            your preferred manufacturing location:
-                            {` ${locationPreference.preferredCountry || locationPreference.preferredRegion}`}.
-                          </p>
-                          <p>
-                            Review your geographic preference to consider
-                            manufacturers in other locations.
-                          </p>
-                        </>
+                        </div>
                       ) : (
-                        <>
+                        <div className="dashboard-summary-empty">
                           <strong>No compatible manufacturers found</strong>
                           <p>
-                            No verified manufacturer currently supports both
-                            {` ${matchingProject.material || "the required material"}`}
-                            {` and ${matchingProject.process || "the required manufacturing process"}`}.
+                            {technicallyCompatibleCount > 0 && locationPreference?.active
+                              ? "Technically compatible manufacturers were found, but none meet your preferred geographic location."
+                              : "No verified manufacturers currently meet the required material and manufacturing process criteria."}
                           </p>
-                          <p>
-                            A suitable manufacturer must be registered and verified
-                            before GMM can recommend them for this project.
-                          </p>
-                        </>
+                        </div>
                       )}
-                    </div>
+                    </>
                   )}
 
-
-                  {matches.slice(0, 3).map((match) => (
-                    <details
-                      className="match-diagnostic"
-                      key={match.manufacturerId}
-                    >
-                      <summary>
-                        {match.companyName} — {match.matchScore}% details
-                      </summary>
-
-                      <p>
-                        <strong>Location:</strong>{" "}
-                        {[match.city, match.country].filter(Boolean).join(", ") || "Not specified"}
-                      </p>
-                      <p>
-                        <strong>Verification:</strong>{" "}
-                        {match.verificationStatus || "Unknown"}
-                      </p>
-                      <p>
-                        <strong>Manufacturing processes:</strong>{" "}
-                        {(match.manufacturingProcesses || []).join(", ") || "Not specified"}
-                      </p>
-                      <p>
-                        <strong>Materials:</strong>{" "}
-                        {(match.materials || []).join(", ") || "Not specified"}
-                      </p>
-                      <p>
-                        <strong>Product categories:</strong>{" "}
-                        {(match.productCategories || []).join(", ") || "Not specified"}
-                      </p>
-                      <p>
-                        <strong>Additional capabilities:</strong>{" "}
-                        {(match.capabilities || []).join(", ") || "Not specified"}
-                      </p>
-                      <p>
-                        <strong>Minimum order quantity:</strong>{" "}
-                        {match.minimumOrderQuantity ?? "Unknown"}
-                      </p>
-                      <p>
-                        <strong>Small-order responsiveness:</strong>{" "}
-                        {match.smallOrderResponsiveness || "Unknown"}
-                      </p>
-
-                      <strong>Score breakdown</strong>
-                      <ul>
-                        {Object.entries(match.scoreBreakdown || {}).map(
-                          ([criterion, points]) => (
-                            <li key={criterion}>
-                              {criterion.replace(/([A-Z])/g, " $1")}: {points} points
-                            </li>
-                          )
-                        )}
-                      </ul>
-
-                      <strong>Reasons for matching</strong>
-                      <ul>
-                        {(match.reasons || []).map((reason, index) => (
-                          <li key={index}>{reason}</li>
-                        ))}
-                      </ul>
-
-                      {match.missing?.length > 0 && (
-                        <>
-                          <strong>Remaining gaps</strong>
-                          <ul>
-                            {match.missing.map((item, index) => (
-                              <li key={index}>{item}</li>
-                            ))}
-                          </ul>
-                        </>
-                      )}
-                    </details>
-                  ))}
-
-                  {locationExcluded.length > 0 && (
-                    <div className="incompatible-diagnostics">
-                      <h4>Technically compatible — outside preferred location</h4>
-                      <p>
-                        These manufacturers meet the required manufacturing
-                        process and material criteria, but were excluded by
-                        your geographic preference.
-                      </p>
-
-                      {locationExcluded.map((match) => (
-                        <details
-                          className="match-diagnostic"
-                          key={match.manufacturerId}
-                        >
-                          <summary>{match.companyName}</summary>
-                          <p>
-                            <strong>Location:</strong>{" "}
-                            {[match.city, match.country]
-                              .filter(Boolean)
-                              .join(", ") || "Not specified"}
-                          </p>
-                          <p>
-                            <strong>Reason:</strong>{" "}
-                            {match.locationExclusionReason ||
-                              "Outside the preferred location"}
-                          </p>
-                          <p>
-                            <strong>Technical suitability:</strong>{" "}
-                            {match.matchScore}% match
-                          </p>
-                        </details>
-                      ))}
-                    </div>
-                  )}
-
-                  {incompatibleMatches.length > 0 && (
-                    <div className="incompatible-diagnostics">
-                      <h4>Other verified manufacturers — not recommended</h4>
-                      <p>
-                        These manufacturers were assessed but failed at least
-                        one mandatory material or manufacturing-process requirement.
-                      </p>
-
-                      {incompatibleMatches.map((match) => (
-                        <details
-                          className="match-diagnostic"
-                          key={match.manufacturerId}
-                        >
-                          <summary>
-                            {match.companyName} — Not eligible
-                          </summary>
-
-                          <p>
-                            <strong>Location:</strong>{" "}
-                            {[match.city, match.country].filter(Boolean).join(", ") || "Not specified"}
-                          </p>
-                          <p>
-                            <strong>Manufacturing processes:</strong>{" "}
-                            {(match.manufacturingProcesses || []).join(", ") || "Not specified"}
-                          </p>
-                          <p>
-                            <strong>Materials:</strong>{" "}
-                            {(match.materials || []).join(", ") || "Not specified"}
-                          </p>
-                          <p>
-                            <strong>Minimum order quantity:</strong>{" "}
-                            {match.minimumOrderQuantity ?? "Unknown"}
-                          </p>
-
-                          <strong>Why this manufacturer was excluded</strong>
-                          <ul>
-                            {(match.missing || []).map((reason, index) => (
-                              <li key={index}>{reason}</li>
-                            ))}
-                          </ul>
-                        </details>
-                      ))}
-                    </div>
-                  )}
-
-                  {matchError && <p>{matchError}</p>}
+                  <Link
+                    href={`/projects/${matchingProject._id}/matching`}
+                    className="outline-button"
+                  >
+                    View Full Matching Overview →
+                  </Link>
                 </>
               )}
-
-              {!loading && !projects.length && (
-                <p>
-                  Create a project and confirm its specifications to see manufacturer matches.
-                </p>
-              )}
-
-              {!loading && projects.length > 0 && !matchingProject && (
-                <p>
-                  Your project specifications need review and confirmation before manufacturer matching can begin.
-                  {" "}
-                  <Link href="/projects" className="text-button">
-                    Review your projects →
-                  </Link>
-                </p>
-              )}
-
-              {loading && <p>Loading matching results...</p>}
-
-              <Link
-                href="/manufacturers"
-                className="outline-button"
-              >
-                Explore manufacturers →
-              </Link>
             </article>
           </section>
 
-          <section className="bottom-grid">
-
-            <article className="panel activity-panel">
+          <section className="dashboard-next-steps">
+            <article className="panel dashboard-next-panel">
               <div className="panel-heading">
                 <div>
-                  <h3>Workspace Summary</h3>
-                  <p>Explore your live sourcing activities.</p>
+                  <h3>Next Steps</h3>
+                  <p>Continue your product sourcing workflow.</p>
                 </div>
               </div>
 
-              <Link
-                href="/manufacturers"
-                className="activity-item activity-link"
-              >
-                <div className="activity-dot green">✓</div>
-                <div className="activity-content">
-                  <strong>Verified manufacturers</strong>
-                  <p>{manufacturers.length} approved suppliers available</p>
+              {loading ? (
+                <p>Checking your projects...</p>
+              ) : !projects.length ? (
+                <div className="dashboard-next-action">
+                  <div>
+                    <strong>Create your first project</strong>
+                    <p>Describe your product and its manufacturing requirements to get started.</p>
+                  </div>
+                  <Link href="/projects/new" className="outline-button">
+                    Create Project →
+                  </Link>
                 </div>
-                <span className="activity-arrow">→</span>
-              </Link>
-
-              <Link
-                href="/projects"
-                className="activity-item activity-link"
-              >
-                <div className="activity-dot blue">▤</div>
-                <div className="activity-content">
-                  <strong>Latest project</strong>
-                  <p>
-                    {latestProject
-                      ? latestProject.productName
-                      : "No projects available"}
-                  </p>
-                  {latestProject && (
-                    <span className="activity-date">
-                      {formatDate(latestProject.createdAt)}
-                    </span>
-                  )}
+              ) : !matchingProject ? (
+                <div className="dashboard-next-action">
+                  <div>
+                    <strong>Review and confirm your specifications</strong>
+                    <p>Your project specifications must be confirmed before manufacturer matching can begin.</p>
+                  </div>
+                  <Link href="/projects" className="outline-button">
+                    Review Projects →
+                  </Link>
                 </div>
-                <span className="activity-arrow">→</span>
-              </Link>
-
-              <Link
-                href="/manufacturers"
-                className="activity-item activity-link"
-              >
-                <div className="activity-dot purple">◈</div>
-                <div className="activity-content">
-                  <strong>Latest matching results</strong>
-                  <p>
-                    {matches.length} manufacturers returned by matching API
-                  </p>
+              ) : matchingProject.status === "Ready for Matching" ? (
+                <div className="dashboard-next-action">
+                  <div>
+                    <strong>Explore compatible manufacturers</strong>
+                    <p>Review matching results for {matchingProject.productName}.</p>
+                  </div>
+                  <Link
+                    href={`/projects/${matchingProject._id}/matching`}
+                    className="outline-button"
+                  >
+                    View Matching →
+                  </Link>
                 </div>
-                <span className="activity-arrow">→</span>
-              </Link>
-            </article>
+              ) : (
+                <div className="dashboard-next-action">
+                  <div>
+                    <strong>Review your project</strong>
+                    <p>Open your project to check its current status and available actions.</p>
+                  </div>
+                  <Link href="/projects" className="outline-button">
+                    View Projects →
+                  </Link>
+                </div>
+              )}
 
-
-            <article className="panel quick-panel">
-              <h3>Quick Actions</h3>
-              <p>Move your sourcing process forward.</p>
-
-              <Link
-                href="/projects/new"
-                className="quick-action-link"
-              >
-                ＋ <span>Create a project</span> →
-              </Link>
-
-              <Link
-                href="/manufacturers"
-                className="quick-action-link"
-              >
-                ◈ <span>Find manufacturers</span> →
-              </Link>
-
-              <Link
-                href="/customer/rfq"
-                className="quick-action-link"
-              >
-                ↗ <span>Manage RFQs</span> →
-              </Link>
+              <div className="dashboard-next-footer">
+                <span>Already working with supplier quotations?</span>
+                <Link href="/customer/rfq" className="text-button">
+                  Manage RFQs →
+                </Link>
+              </div>
             </article>
           </section>
 

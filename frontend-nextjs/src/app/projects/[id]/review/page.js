@@ -229,9 +229,7 @@ export default function SpecificationReviewPage() {
       await updateCustomerProject(projectId, data, token);
       await confirmCustomerSpecifications(projectId, token);
 
-      setMessage("Your specifications have been confirmed. This project is now eligible for manufacturer matching.");
-      router.push("/projects?confirmed=1");
-      router.refresh();
+      router.push(`/projects/${projectId}/matching`);
     } catch (err) {
       setError(
         err.message ||

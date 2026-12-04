@@ -17,6 +17,33 @@ const router = express.Router();
 
 const CUSTOMER_SUPPLIER_DISCLOSURE_VERSION = "supplier-rfq-disclosure-v1";
 
+const buildVerificationSnapshot = (manufacturer) => ({
+  capturedAt: new Date(),
+  companyName: manufacturer.companyName || "",
+  country: manufacturer.country || "",
+  verificationStatus: manufacturer.verificationStatus || "Unverified",
+  verificationSubmittedAt: manufacturer.verificationSubmittedAt || null,
+  reviewedAt: manufacturer.reviewedAt || null,
+  evidence: (manufacturer.verificationDocuments || []).map((document) => ({
+    documentType: document.documentType,
+    capabilityType: document.capabilityType,
+    capabilityValue: document.capabilityValue,
+    reviewStatus: document.reviewStatus,
+    uploadedAt: document.uploadedAt || null,
+    reviewedAt: document.reviewedAt || null,
+  })),
+});
+
+const toSupplierQuotationResponse = (quotation) => {
+  if (!quotation) return null;
+  const result = quotation.toObject
+    ? quotation.toObject()
+    : { ...quotation };
+  delete result.verificationSnapshot;
+  return result;
+};
+
+
 const populateRFQ = (query) =>
   query
     .populate("project", "productName quantity material process")
@@ -51,6 +78,21 @@ const validDate = (value) => {
   );
 
   return deadlineDay >= todayDay;
+};
+
+const getQuotationDeadlineEnd = (value) => {
+  if (!value) return null;
+
+  const deadline = new Date(value);
+  if (Number.isNaN(deadline.getTime())) return null;
+
+  deadline.setUTCHours(23, 59, 59, 999);
+  return deadline;
+};
+
+const isQuotationDeadlinePassed = (value, now = new Date()) => {
+  const deadlineEnd = getQuotationDeadlineEnd(value);
+  return Boolean(deadlineEnd && now > deadlineEnd);
 };
 
 const validDeadlineOrder = (quotationDeadline, deliveryDeadline) => {
@@ -270,10 +312,16 @@ router.post("/", adminAuth, async (req, res) => {
       quotationDeadline: quotationDeadline || undefined,
       specifications,
       status: "Sent",
-      quotations: uniqueIds.map((manufacturerId) => ({
-        manufacturer: manufacturerId,
-        status: "Pending",
-      })),
+      quotations: uniqueIds.map((manufacturerId) => {
+        const manufacturer = manufacturers.find(
+          (item) => String(item._id) === String(manufacturerId)
+        );
+        return {
+          manufacturer: manufacturerId,
+          status: "Pending",
+          verificationSnapshot: buildVerificationSnapshot(manufacturer),
+        };
+      }),
     });
 
         // Notify every manufacturer assigned to this RFQ.
@@ -337,6 +385,7 @@ router.post("/customer", customerAuth, async (req, res) => {
       manufacturerIds,
       supplierDisclosureConsent,
       supplierDisclosureConsentVersion,
+      moqAcknowledgement,
     } = req.body;
 
     if (
@@ -448,6 +497,21 @@ router.post("/customer", customerAuth, async (req, res) => {
       });
     }
 
+    const belowMOQManufacturers = manufacturers.filter(
+      (manufacturer) =>
+        Number.isFinite(Number(manufacturer.minimumOrderQuantity)) &&
+        Number(manufacturer.minimumOrderQuantity) > 0 &&
+        qty < Number(manufacturer.minimumOrderQuantity)
+    );
+
+    if (belowMOQManufacturers.length && moqAcknowledgement !== true) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Acknowledgement is required when the requested quantity is below a selected manufacturer's minimum order quantity.",
+      });
+    }
+
     const incompatibleManufacturers = [];
     const locationExcludedManufacturers = [];
 
@@ -507,10 +571,16 @@ router.post("/customer", customerAuth, async (req, res) => {
         manufacturerIds: uniqueIds,
       },
       status: "Sent",
-      quotations: uniqueIds.map((manufacturerId) => ({
-        manufacturer: manufacturerId,
-        status: "Pending",
-      })),
+      quotations: uniqueIds.map((manufacturerId) => {
+        const manufacturer = manufacturers.find(
+          (item) => String(item._id) === String(manufacturerId)
+        );
+        return {
+          manufacturer: manufacturerId,
+          status: "Pending",
+          verificationSnapshot: buildVerificationSnapshot(manufacturer),
+        };
+      }),
     });
 
     try {
@@ -657,7 +727,7 @@ router.get('/supplier/my-rfqs', manufacturerAuth, async (req, res) => {
             ? "Selected"
             : "Not Selected",
         project: rfq.project,
-        quotation,
+        quotation: toSupplierQuotationResponse(quotation),
       };
     });
 
@@ -767,10 +837,7 @@ router.patch(
 
       const now = new Date();
 
-      if (
-        rfq.quotationDeadline &&
-        now > new Date(rfq.quotationDeadline)
-      ) {
+      if (isQuotationDeadlinePassed(rfq.quotationDeadline, now)) {
         return res.status(400).json({
           success: false,
           message: "The quotation submission deadline has passed.",
@@ -906,7 +973,17 @@ router.patch(
           },
           $or: [
             { quotationDeadline: null },
-            { quotationDeadline: { $gt: now } },
+            {
+              quotationDeadline: {
+                $gte: new Date(
+                  Date.UTC(
+                    now.getUTCFullYear(),
+                    now.getUTCMonth(),
+                    now.getUTCDate()
+                  )
+                ),
+              },
+            },
           ],
         },
         {
@@ -1029,7 +1106,7 @@ router.patch(
               ? "Selected"
               : "Not Selected",
           project: supplierRFQ.project,
-          quotation: supplierQuotation,
+          quotation: toSupplierQuotationResponse(supplierQuotation),
         },
       });
     } catch (error) {
@@ -1101,9 +1178,9 @@ router.patch("/customer/:rfqId/award", customerAuth, async (req, res) => {
       });
     }
 
-    const deadlinePassed =
-      rfq.quotationDeadline &&
-      new Date() > new Date(rfq.quotationDeadline);
+    const deadlinePassed = isQuotationDeadlinePassed(
+      rfq.quotationDeadline
+    );
 
     const pendingSuppliers = rfq.quotations.filter(
       (item) => item.status === "Pending"
@@ -1142,6 +1219,11 @@ router.patch("/customer/:rfqId/award", customerAuth, async (req, res) => {
 
     const awardTime = new Date();
 
+    const now = new Date();
+    const startOfTodayUtc = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+    );
+
     const awardConditions = {
       _id: rfq._id,
       status: "Sent",
@@ -1157,6 +1239,20 @@ router.patch("/customer/:rfqId/award", customerAuth, async (req, res) => {
               status: "Submitted",
             },
           },
+        },
+        {
+          $or: [
+            {
+              quotations: {
+                $not: {
+                  $elemMatch: { status: "Pending" },
+                },
+              },
+            },
+            {
+              quotationDeadline: { $lt: startOfTodayUtc },
+            },
+          ],
         },
       ],
     };
@@ -1301,9 +1397,9 @@ router.patch("/:rfqId/award", adminAuth, async (req, res) => {
     }
 
     // Ensure suppliers have a fair opportunity to respond.
-    const deadlinePassed =
-      rfq.quotationDeadline &&
-      new Date() > new Date(rfq.quotationDeadline);
+    const deadlinePassed = isQuotationDeadlinePassed(
+      rfq.quotationDeadline
+    );
 
     const pendingSuppliers = rfq.quotations.filter(
       (item) => item.status === "Pending"
@@ -1343,6 +1439,11 @@ router.patch("/:rfqId/award", adminAuth, async (req, res) => {
 
     const awardTime = new Date();
 
+    const now = new Date();
+    const startOfTodayUtc = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+    );
+
     const awardConditions = {
       _id: rfq._id,
       status: "Sent",
@@ -1358,6 +1459,20 @@ router.patch("/:rfqId/award", adminAuth, async (req, res) => {
               status: "Submitted",
             },
           },
+        },
+        {
+          $or: [
+            {
+              quotations: {
+                $not: {
+                  $elemMatch: { status: "Pending" },
+                },
+              },
+            },
+            {
+              quotationDeadline: { $lt: startOfTodayUtc },
+            },
+          ],
         },
       ],
     };

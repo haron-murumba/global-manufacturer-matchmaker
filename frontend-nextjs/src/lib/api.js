@@ -5,27 +5,42 @@ const API_URL =
     : "http://localhost:5000");
 
 export async function apiRequest(endpoint, options = {}) {
-  const { headers = {}, ...config } = options;
+  const { headers = {}, timeoutMs, ...config } = options;
 
   const isFormData =
     typeof FormData !== "undefined" && config.body instanceof FormData;
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...config,
-    headers: {
-      ...(isFormData ? {} : { "Content-Type": "application/json" }),
-      ...headers,
-    },
-    cache: "no-store",
-  });
+  const controller = timeoutMs ? new AbortController() : null;
+  const timeoutId = controller
+    ? setTimeout(() => controller.abort(), timeoutMs)
+    : null;
 
-  const data = await response.json().catch(() => ({}));
+  try {
+    const response = await fetch(`${API_URL}${endpoint}`, {
+      ...config,
+      ...(controller ? { signal: controller.signal } : {}),
+      headers: {
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
+        ...headers,
+      },
+      cache: "no-store",
+    });
 
-  if (!response.ok) {
-    throw new Error(data.message || `Request failed: ${response.status}`);
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.message || `Request failed: ${response.status}`);
+    }
+
+    return data;
+  } catch (error) {
+    if (controller?.signal.aborted) {
+      throw new Error(`Request timed out after ${timeoutMs / 1000} seconds.`);
+    }
+    throw error;
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
   }
-
-  return data;
 }
 
 // Projects
@@ -324,6 +339,7 @@ export const getCustomerProfile = (token) =>
 // Customer projects
 export const getMyProjects = (token) =>
   apiRequest("/api/projects/mine", {
+    timeoutMs: 20000,
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -372,6 +388,7 @@ export const getCustomerCadDownloadLink = (id, token) =>
 // Customer RFQ management
 export const getCustomerRFQs = (token) =>
   apiRequest("/api/rfqs/customer/my-rfqs", {
+    timeoutMs: 20000,
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -398,6 +415,7 @@ export const awardCustomerRFQ = (rfqId, manufacturerId, token) =>
 // Customer notifications
 export const getCustomerNotifications = (token) =>
   apiRequest("/api/customer/notifications", {
+    timeoutMs: 20000,
     headers: {
       Authorization: `Bearer ${token}`,
     },

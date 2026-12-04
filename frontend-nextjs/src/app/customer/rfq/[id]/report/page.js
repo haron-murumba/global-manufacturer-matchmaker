@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { getCustomerRFQs } from "@/lib/api";
+const EMPTY_QUOTATIONS = [];
 
 function formatDate(value) {
   if (!value) return "Not specified";
@@ -125,7 +126,7 @@ export default function CustomerSourcingReportPage() {
     };
   }, [rfqId, router]);
 
-  const quotations = rfq?.quotations || [];
+  const quotations = rfq?.quotations || EMPTY_QUOTATIONS;
 
   const submitted = useMemo(
     () => quotations.filter((item) => item.status === "Submitted"),

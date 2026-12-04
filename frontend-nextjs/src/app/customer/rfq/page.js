@@ -67,7 +67,10 @@ function isDeadlinePassed(value) {
   if (!value) return false;
 
   const deadline = new Date(value);
-  return !Number.isNaN(deadline.getTime()) && deadline < new Date();
+  if (Number.isNaN(deadline.getTime())) return false;
+
+  deadline.setUTCHours(23, 59, 59, 999);
+  return new Date() > deadline;
 }
 
 export default function CustomerRFQPage() {
@@ -83,6 +86,7 @@ export default function CustomerRFQPage() {
   const [form, setForm] = useState(emptyForm);
   const [selectedManufacturers, setSelectedManufacturers] = useState([]);
   const [supplierDisclosureConsent, setSupplierDisclosureConsent] = useState(false);
+  const [moqAcknowledgement, setMoqAcknowledgement] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [matchingLoading, setMatchingLoading] = useState(false);
@@ -96,6 +100,21 @@ export default function CustomerRFQPage() {
   const confirmedProjects = projects.filter(
     (project) => project.specificationStatus === "Confirmed"
   );
+
+  const selectedBelowMOQ = matches.filter((manufacturer) => {
+    const manufacturerId = String(manufacturer.manufacturerId);
+    const minimumOrderQuantity = Number(manufacturer.minimumOrderQuantity);
+    const requestedQuantity = Number(form.quantity);
+
+    return (
+      selectedManufacturers.includes(manufacturerId) &&
+      Number.isFinite(minimumOrderQuantity) &&
+      minimumOrderQuantity > 0 &&
+      Number.isFinite(requestedQuantity) &&
+      requestedQuantity > 0 &&
+      requestedQuantity < minimumOrderQuantity
+    );
+  });
 
   const loadData = useCallback(async () => {
     const token = localStorage.getItem("customerToken");
@@ -156,7 +175,7 @@ export default function CustomerRFQPage() {
   }, [router]);
 
   useEffect(() => {
-    loadData();
+    Promise.resolve().then(() => loadData());
   }, [loadData]);
 
   async function handleProjectChange(event) {
@@ -177,6 +196,7 @@ export default function CustomerRFQPage() {
     setMatchDiagnostics(null);
     setSelectedManufacturers([]);
     setSupplierDisclosureConsent(false);
+    setMoqAcknowledgement(false);
     setError("");
     setMessage("");
 
@@ -217,6 +237,7 @@ export default function CustomerRFQPage() {
         : [...current, manufacturerId]
     );
     setSupplierDisclosureConsent(false);
+    setMoqAcknowledgement(false);
   }
 
   async function handleCreateRFQ(event) {
@@ -232,6 +253,11 @@ export default function CustomerRFQPage() {
 
     if (!selectedManufacturers.length) {
       setError("Please select at least one compatible manufacturer.");
+      return;
+    }
+
+    if (selectedBelowMOQ.length && !moqAcknowledgement) {
+      setError("Please acknowledge the below-minimum order quantity warning before sending this RFQ.");
       return;
     }
 
@@ -267,6 +293,7 @@ export default function CustomerRFQPage() {
           manufacturerIds: selectedManufacturers,
           supplierDisclosureConsent: true,
           supplierDisclosureConsentVersion: "supplier-rfq-disclosure-v1",
+          moqAcknowledgement: moqAcknowledgement,
         },
         token
       );
@@ -277,6 +304,7 @@ export default function CustomerRFQPage() {
       setMatchDiagnostics(null);
       setSelectedManufacturers([]);
       setSupplierDisclosureConsent(false);
+      setMoqAcknowledgement(false);
 
       await loadData();
     } catch (err) {
@@ -463,12 +491,13 @@ export default function CustomerRFQPage() {
                           type="number"
                           min="1"
                           value={form.quantity}
-                          onChange={(event) =>
+                          onChange={(event) => {
                             setForm((current) => ({
                               ...current,
                               quantity: event.target.value,
-                            }))
-                          }
+                            }));
+                            setMoqAcknowledgement(false);
+                          }}
                           required
                         />
                       </label>
@@ -676,6 +705,61 @@ export default function CustomerRFQPage() {
                   </div>
                 )}
 
+                {form.projectId && selectedBelowMOQ.length > 0 && (
+                  <section className="moq-warning" aria-labelledby="moq-warning-title">
+                    <div className="moq-warning-heading">
+                      <span className="moq-warning-icon" aria-hidden="true">!</span>
+                      <div>
+                        <h3 id="moq-warning-title">Below-Minimum Order Quantity</h3>
+                        <p>
+                          Your requested order is below the minimum quantity
+                          listed by {selectedBelowMOQ.length === 1 ? "this manufacturer" : "these manufacturers"}.
+                          They may decline the request or require different pricing.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="moq-warning-list">
+                      {selectedBelowMOQ.map((manufacturer) => {
+                        const requestedQuantity = Number(form.quantity);
+                        const minimumOrderQuantity = Number(
+                          manufacturer.minimumOrderQuantity
+                        );
+
+                        return (
+                          <div
+                            className="moq-warning-item"
+                            key={String(manufacturer.manufacturerId)}
+                          >
+                            <strong>{manufacturer.companyName}</strong>
+                            <div className="moq-figures">
+                              <span>Requested: {requestedQuantity.toLocaleString()}</span>
+                              <span>Supplier MOQ: {minimumOrderQuantity.toLocaleString()}</span>
+                              <span className="moq-shortfall">
+                                Shortfall: {(minimumOrderQuantity - requestedQuantity).toLocaleString()}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <label className="moq-acknowledgement">
+                      <input
+                        type="checkbox"
+                        checked={moqAcknowledgement}
+                        onChange={(event) => setMoqAcknowledgement(event.target.checked)}
+                      />
+                      <span>
+                        I understand that my requested quantity is below the
+                        selected manufacturer&apos;s minimum order quantity. I
+                        authorize GMM to send the RFQ, understanding that the
+                        manufacturer may decline or propose alternative terms.
+                      </span>
+                    </label>
+                  </section>
+                )}
+
                 {form.projectId && selectedManufacturers.length > 0 && (
                   <section className="disclosure-consent" aria-labelledby="supplier-disclosure-title">
                     <h3 id="supplier-disclosure-title">Supplier information-sharing consent</h3>
@@ -719,6 +803,7 @@ export default function CustomerRFQPage() {
                       matchingLoading ||
                       !form.projectId ||
                       !selectedManufacturers.length ||
+                      (selectedBelowMOQ.length > 0 && !moqAcknowledgement) ||
                       !supplierDisclosureConsent
                     }
                   >
@@ -1480,6 +1565,99 @@ export default function CustomerRFQPage() {
           font-size: 10px;
           line-height: 1.5;
           margin: 9px 0 0;
+        }
+
+        .moq-warning {
+          margin-top: 22px;
+          padding: 18px;
+          border: 1px solid #806331;
+          border-radius: 10px;
+          background: linear-gradient(145deg, #292719, #1b2029);
+        }
+
+        .moq-warning-heading {
+          display: flex;
+          align-items: flex-start;
+          gap: 12px;
+        }
+
+        .moq-warning-icon {
+          display: grid;
+          flex: 0 0 27px;
+          width: 27px;
+          height: 27px;
+          place-items: center;
+          border: 1px solid #c99b48;
+          border-radius: 50%;
+          color: #f3cc7c;
+          font-weight: 800;
+          font-size: 15px;
+        }
+
+        .moq-warning h3 {
+          margin: 0 0 6px;
+          color: #f3d79e;
+          font-size: 14px;
+        }
+
+        .moq-warning p {
+          margin: 0;
+          color: #c9bea6;
+          font-size: 11px;
+          line-height: 1.6;
+        }
+
+        .moq-warning-list {
+          display: grid;
+          gap: 9px;
+          margin-top: 15px;
+        }
+
+        .moq-warning-item {
+          padding: 11px 12px;
+          border: 1px solid #51472f;
+          border-radius: 7px;
+          background: #171d25;
+        }
+
+        .moq-warning-item strong {
+          color: #e9edf4;
+          font-size: 12px;
+        }
+
+        .moq-figures {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 7px 16px;
+          margin-top: 7px;
+          color: #b8c3d1;
+          font-size: 10px;
+        }
+
+        .moq-figures .moq-shortfall {
+          color: #f0c879;
+          font-weight: 700;
+        }
+
+        .moq-acknowledgement {
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+          margin-top: 15px;
+          padding-top: 13px;
+          border-top: 1px solid #51472f;
+          color: #f0e6d1;
+          font-size: 12px;
+          line-height: 1.6;
+          cursor: pointer;
+        }
+
+        .moq-acknowledgement input {
+          flex: 0 0 auto;
+          width: 16px;
+          height: 16px;
+          margin: 2px 0 0;
+          accent-color: #d4a64f;
         }
 
         .disclosure-consent {

@@ -484,6 +484,17 @@ return (
                     <span aria-hidden="true">→</span>
                   </Link>
 
+                  {specificationConfirmed &&
+                    project.status === "Ready for Matching" && (
+                      <Link
+                        href={`/projects/${project._id}/matching`}
+                        className={styles.matchingButton}
+                      >
+                        View Matching Overview
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    )}
+
                   <div className={styles.secondaryActions}>
                     <button
                       type="button"
