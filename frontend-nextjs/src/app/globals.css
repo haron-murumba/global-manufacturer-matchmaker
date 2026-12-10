@@ -1726,7 +1726,7 @@ td strong {
 
 .customer-registration-card {
   width: 100%;
-  max-width: 570px;
+  max-width: 520px;
   padding: 27px 31px;
   box-sizing: border-box;
   border: 1px solid #293e59;
@@ -2637,5 +2637,39 @@ td strong {
   .dashboard-next-footer {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+/* Manufacturer registration page: balanced content and form widths */
+.supplier-registration-page > .supplier-registration-heading,
+.supplier-registration-page > .supplier-approval-information,
+.supplier-registration-page > .supplier-application-form {
+  width: 100%;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+/* Keep application fields contained within the form */
+.supplier-registration-page .supplier-application-form,
+.supplier-registration-page .supplier-application-form * {
+  box-sizing: border-box;
+}
+
+.supplier-registration-page .manufacturer-form-grid {
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 650px) {
+  .supplier-registration-page > .supplier-registration-heading,
+  .supplier-registration-page > .supplier-approval-information,
+  .supplier-registration-page > .supplier-application-form {
+    max-width: 100%;
+  }
+
+  .supplier-registration-page .manufacturer-form-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

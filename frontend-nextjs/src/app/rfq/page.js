@@ -996,6 +996,29 @@ function RFQContent() {
               margin-top: 5px;
             }
 
+        /* Keep RFQ form controls contained and consistently sized */
+        .rfq-page .panel,
+        .rfq-page .panel * {
+          box-sizing: border-box;
+        }
+
+        .rfq-page .form-grid > label {
+          min-width: 0;
+        }
+
+        .rfq-page .form-grid input,
+        .rfq-page .form-grid select,
+        .rfq-page .form-grid textarea {
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+        }
+
+        .rfq-page .form-grid textarea {
+          resize: vertical;
+          min-height: 100px;
+        }
+
             @media (max-width: 700px) {
               .rfq-page {
                 padding: 17px;

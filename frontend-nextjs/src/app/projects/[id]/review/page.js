@@ -48,7 +48,7 @@ const fieldStyle = {
   width: "100%",
   boxSizing: "border-box",
   marginTop: "8px",
-  padding: "12px 13px",
+  padding: "10px 12px",
   color: "#e5e7eb",
   background: "#0b1220",
   border: "1px solid #334155",
@@ -64,7 +64,7 @@ const labelStyle = {
 };
 
 const sectionStyle = {
-  padding: "22px",
+  padding: "18px",
   background: "#151d2b",
   border: "1px solid #29364a",
   borderRadius: "12px",
@@ -277,7 +277,7 @@ export default function SpecificationReviewPage() {
     <label style={labelStyle}>
       {label}
       <textarea
-        style={{ ...fieldStyle, resize: "vertical" }}
+        style={{ ...fieldStyle, maxWidth: 760, resize: "vertical" }}
         name={name}
         rows={3}
         value={form[name]}

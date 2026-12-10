@@ -703,7 +703,7 @@ export default function SupplierRFQPage() {
 
         {selectedRFQ && (
           <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 p-3 sm:items-center sm:p-4">
-            <div className="my-auto w-full max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 p-4 sm:p-6">
+            <div className="my-auto w-full max-w-xl rounded-2xl border border-slate-700 bg-slate-900 p-4 sm:p-6">
               <div className="mb-5 flex items-start justify-between gap-3 sm:mb-6 sm:gap-4">
                 <div>
                   <h2 className="text-xl font-bold">Respond to RFQ</h2>

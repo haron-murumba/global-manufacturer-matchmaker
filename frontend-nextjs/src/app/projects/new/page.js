@@ -168,7 +168,8 @@ export default function CreateProjectPage() {
           onSubmit={handleSubmit}
           style={{
             display: "grid",
-            gap: "22px",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
+            gap: "20px",
             padding: "30px",
             background: "#151d2b",
             border: "1px solid #29364a",
@@ -176,7 +177,7 @@ export default function CreateProjectPage() {
             boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
           }}
         >
-          <label style={labelStyle}>
+          <label style={{ ...labelStyle, gridColumn: "1 / -1" }}>
             Product Name *
             <input
               style={inputStyle}
@@ -192,6 +193,7 @@ export default function CreateProjectPage() {
             border: "1px solid #334155",
             borderRadius: "8px",
             padding: "16px",
+            gridColumn: "1 / -1",
             display: "grid",
             gap: "12px",
           }}>
@@ -226,7 +228,7 @@ export default function CreateProjectPage() {
             </small>
           </fieldset>
 
-          <label style={labelStyle}>
+          <label style={{ ...labelStyle, gridColumn: "1 / -1" }}>
             Product Description *
             <textarea
               style={{ ...inputStyle, resize: "vertical" }}
@@ -239,7 +241,7 @@ export default function CreateProjectPage() {
             />
           </label>
 
-          <label style={labelStyle}>
+          <label style={{ ...labelStyle, gridColumn: "1 / -1" }}>
             Intended Product Use
             <textarea
               style={{ ...inputStyle, resize: "vertical" }}
@@ -322,7 +324,7 @@ export default function CreateProjectPage() {
             </select>
           </label>
 
-          <label style={labelStyle}>
+          <label style={{ ...labelStyle, gridColumn: "1 / -1" }}>
             Packaging Requirements
             <textarea
               style={{ ...inputStyle, resize: "vertical" }}
@@ -396,7 +398,7 @@ export default function CreateProjectPage() {
             </small>
           </label>
 
-          <label style={labelStyle}>
+          <label style={{ ...labelStyle, gridColumn: "1 / -1" }}>
             CAD File / Specification Sheet *
             <input
               style={{

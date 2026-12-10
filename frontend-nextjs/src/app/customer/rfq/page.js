@@ -2069,6 +2069,29 @@ export default function CustomerRFQPage() {
           color: #a5e8c9;
         }
 
+        /* Keep customer RFQ form controls contained and consistently sized */
+        .rfq-page .create-panel,
+        .rfq-page .create-panel * {
+          box-sizing: border-box;
+        }
+
+        .rfq-page .create-panel .form-grid > .field {
+          min-width: 0;
+        }
+
+        .rfq-page .create-panel .form-grid input,
+        .rfq-page .create-panel .form-grid select,
+        .rfq-page .create-panel .form-grid textarea {
+          width: 100%;
+          max-width: 100%;
+          min-width: 0;
+        }
+
+        .rfq-page .create-panel .form-grid textarea {
+          resize: vertical;
+          min-height: 110px;
+        }
+
         @media (max-width: 1050px) {
           .workspace-grid {
             grid-template-columns: minmax(0, 1fr);
