@@ -9,6 +9,8 @@ const app = express();
 const allowedOrigins = [
   'http://localhost:3000',
   'https://global-manufacturer-matchmaker.vercel.app',
+  'https://www.gmmglobal.cv',
+  'https://gmmglobal.cv',
 ];
 
 app.use(
