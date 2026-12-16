@@ -47,42 +47,313 @@ function parseSpecificationObject(value, fieldName) {
   return { value, error: null };
 }
 
-function validateSpecificationDetails(dimensions, requirements) {
-  if (dimensions) {
-    for (const field of ['length', 'width', 'height']) {
-      const value = dimensions[field];
+const DIMENSION_UNITS = ["", "mm", "cm", "m", "in", "ft"];
+
+const PRODUCT_SHAPES = [
+  "",
+  "cuboid",
+  "cylinder",
+  "stepped-cylinder",
+  "bottle-profile",
+  "sphere",
+  "cone",
+  "frustum",
+  "plate",
+  "tube",
+  "rod",
+  "disc",
+  "ring",
+  "extrusion",
+  "polygonal",
+  "custom",
+  "multi-component",
+];
+
+const COMPONENT_SHAPES = PRODUCT_SHAPES.filter(
+  (shape) => shape !== "multi-component"
+);
+
+const DIMENSION_FIELDS = [
+  "length",
+  "width",
+  "height",
+  "diameter",
+  "innerDiameter",
+  "outerDiameter",
+  "radius",
+  "thickness",
+  "depth",
+  "angle",
+];
+
+function validateMeasurementSet(measurements, fieldName) {
+  if (
+    measurements === null ||
+    typeof measurements !== "object" ||
+    Array.isArray(measurements)
+  ) {
+    return `${fieldName} must be an object.`;
+  }
+
+  for (const field of DIMENSION_FIELDS) {
+    const value = measurements[field];
+
+    if (
+      value !== undefined &&
+      value !== null &&
+      value !== "" &&
+      (!Number.isFinite(Number(value)) || Number(value) < 0)
+    ) {
+      return `${fieldName}.${field} must be a valid non-negative number.`;
+    }
+  }
+
+  if (measurements.sections !== undefined) {
+    if (
+      !Array.isArray(measurements.sections) ||
+      measurements.sections.length > 20
+    ) {
+      return `${fieldName}.sections must be an array containing no more than 20 sections.`;
+    }
+
+    for (const [index, section] of measurements.sections.entries()) {
+      const sectionField = `${fieldName}.sections[${index}]`;
+
+      if (!section || typeof section !== "object" || Array.isArray(section)) {
+        return `${sectionField} must be an object.`;
+      }
+
+      for (const field of ["diameter", "length"]) {
+        const value = section[field];
+
+        if (
+          value === undefined ||
+          value === null ||
+          value === "" ||
+          !Number.isFinite(Number(value)) ||
+          Number(value) <= 0
+        ) {
+          return `${sectionField}.${field} must be a positive number.`;
+        }
+      }
+    }
+  }
+
+  if (measurements.customMeasurements !== undefined) {
+    if (
+      !Array.isArray(measurements.customMeasurements) ||
+      measurements.customMeasurements.length > 50
+    ) {
+      return `${fieldName}.customMeasurements must be an array containing no more than 50 items.`;
+    }
+
+    for (const [index, item] of measurements.customMeasurements.entries()) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        return `${fieldName}.customMeasurements[${index}] must be an object.`;
+      }
 
       if (
-        value !== undefined &&
-        value !== null &&
-        value !== '' &&
-        (!Number.isFinite(Number(value)) || Number(value) < 0)
+        typeof item.name !== "string" ||
+        !item.name.trim() ||
+        item.name.length > 100
       ) {
-        return `${field} must be a valid non-negative number.`;
+        return `${fieldName}.customMeasurements[${index}] requires a name of no more than 100 characters.`;
       }
+
+      if (
+        item.value === undefined ||
+        item.value === null ||
+        item.value === "" ||
+        !Number.isFinite(Number(item.value)) ||
+        Number(item.value) < 0
+      ) {
+        return `${fieldName}.customMeasurements[${index}].value must be a valid non-negative number.`;
+      }
+
+      if (
+        item.unit !== undefined &&
+        (typeof item.unit !== "string" || item.unit.length > 20)
+      ) {
+        return `${fieldName}.customMeasurements[${index}].unit must be text of no more than 20 characters.`;
+      }
+    }
+  }
+
+  return null;
+}
+
+function validateSpecificationDetails(dimensions, requirements) {
+  if (dimensions) {
+    if (
+      dimensions.shape !== undefined &&
+      !PRODUCT_SHAPES.includes(dimensions.shape)
+    ) {
+      return "Unsupported product shape.";
     }
 
     if (
       dimensions.unit !== undefined &&
-      !['', 'mm', 'cm', 'in'].includes(dimensions.unit)
+      !DIMENSION_UNITS.includes(dimensions.unit)
     ) {
-      return 'Dimension unit must be mm, cm, or in.';
+      return "Dimension unit must be mm, cm, m, in, or ft.";
+    }
+
+    const legacyError = validateMeasurementSet(
+      dimensions,
+      "dimensions"
+    );
+
+    if (legacyError) return legacyError;
+
+    if (dimensions.measurements !== undefined) {
+      const measurementError = validateMeasurementSet(
+        dimensions.measurements,
+        "dimensions.measurements"
+      );
+
+      if (measurementError) return measurementError;
+    }
+
+    if (dimensions.components !== undefined) {
+      if (
+        !Array.isArray(dimensions.components) ||
+        dimensions.components.length > 50
+      ) {
+        return "Dimensions components must be an array containing no more than 50 items.";
+      }
+
+      for (const [index, component] of dimensions.components.entries()) {
+        const fieldName = `dimensions.components[${index}]`;
+
+        if (
+          !component ||
+          typeof component !== "object" ||
+          Array.isArray(component)
+        ) {
+          return `${fieldName} must be an object.`;
+        }
+
+        if (
+          component.shape !== undefined &&
+          !COMPONENT_SHAPES.includes(component.shape)
+        ) {
+          return `${fieldName} has an unsupported shape.`;
+        }
+
+        if (
+          component.unit !== undefined &&
+          !DIMENSION_UNITS.includes(component.unit)
+        ) {
+          return `${fieldName}.unit must be mm, cm, m, in, or ft.`;
+        }
+
+        if (component.position !== undefined) {
+          if (
+            !component.position ||
+            typeof component.position !== "object" ||
+            Array.isArray(component.position)
+          ) {
+            return `${fieldName}.position must be an object with x, y and z coordinates.`;
+          }
+
+          for (const axis of ["x", "y", "z"]) {
+            const value = component.position[axis];
+
+            if (
+              value !== undefined &&
+              value !== null &&
+              value !== "" &&
+              (!Number.isFinite(Number(value)) || Math.abs(Number(value)) > 10000000)
+            ) {
+              return `${fieldName}.position.${axis} must be a valid coordinate between -10000000 and 10000000.`;
+            }
+          }
+        }
+
+        if (component.instances !== undefined) {
+          if (!Array.isArray(component.instances) || component.instances.length > 100) {
+            return `${fieldName}.instances must be an array containing no more than 100 positions.`;
+          }
+
+          const quantity = component.quantity === undefined || component.quantity === ""
+            ? 1
+            : Number(component.quantity);
+
+          if (component.instances.length > quantity) {
+            return `${fieldName}.instances cannot contain more positions than the component quantity.`;
+          }
+
+          for (const [instanceIndex, instance] of component.instances.entries()) {
+            const instanceField = `${fieldName}.instances[${instanceIndex}]`;
+
+            if (!instance || typeof instance !== "object" || Array.isArray(instance)) {
+              return `${instanceField} must be an object with x, y and z coordinates.`;
+            }
+
+            for (const axis of ["x", "y", "z"]) {
+              const value = instance[axis];
+
+              if (
+                value !== undefined &&
+                value !== null &&
+                value !== "" &&
+                (!Number.isFinite(Number(value)) || Math.abs(Number(value)) > 10000000)
+              ) {
+                return `${instanceField}.${axis} must be a valid coordinate between -10000000 and 10000000.`;
+              }
+            }
+          }
+        }
+
+        if (
+          component.name !== undefined &&
+          (typeof component.name !== "string" || component.name.length > 100)
+        ) {
+          return `${fieldName}.name must be text of no more than 100 characters.`;
+        }
+
+        if (
+          component.quantity !== undefined &&
+          component.quantity !== "" &&
+          (!Number.isInteger(Number(component.quantity)) ||
+            Number(component.quantity) < 1)
+        ) {
+          return `${fieldName}.quantity must be a positive whole number.`;
+        }
+
+        if (component.measurements !== undefined) {
+          const measurementError = validateMeasurementSet(
+            component.measurements,
+            `${fieldName}.measurements`
+          );
+
+          if (measurementError) return measurementError;
+        }
+
+        if (
+          component.technicalRequirements !== undefined &&
+          (typeof component.technicalRequirements !== "string" ||
+            component.technicalRequirements.length > 2000)
+        ) {
+          return `${fieldName}.technicalRequirements must be text of no more than 2000 characters.`;
+        }
+      }
     }
   }
 
   if (requirements) {
     const allowed = [
-      'tolerances',
-      'surfaceFinish',
-      'standards',
-      'certifications',
-      'additionalRequirements',
+      "tolerances",
+      "surfaceFinish",
+      "standards",
+      "certifications",
+      "additionalRequirements",
     ];
 
     for (const field of allowed) {
       if (
         requirements[field] !== undefined &&
-        typeof requirements[field] !== 'string'
+        typeof requirements[field] !== "string"
       ) {
         return `${field} must be text.`;
       }
@@ -92,21 +363,113 @@ function validateSpecificationDetails(dimensions, requirements) {
   return null;
 }
 
-function normalizeDimensions(dimensions) {
-  if (!dimensions) return undefined;
+function normalizeMeasurementSet(measurements, includeLegacyFields = false) {
+  if (!measurements) return undefined;
 
   const normalized = {};
 
-  for (const field of ['length', 'width', 'height']) {
-    const value = dimensions[field];
+  const fields = includeLegacyFields
+    ? DIMENSION_FIELDS
+    : DIMENSION_FIELDS.filter(
+        (field) => !["length", "width", "height"].includes(field)
+      );
+
+  for (const field of fields) {
+    const value = measurements[field];
 
     normalized[field] =
-      value === undefined || value === null || value === ''
+      value === undefined || value === null || value === ""
         ? undefined
         : Number(value);
   }
 
-  normalized.unit = dimensions.unit || '';
+  if (measurements.sections !== undefined) {
+    normalized.sections = measurements.sections.map((section) => ({
+      diameter: Number(section.diameter),
+      length: Number(section.length),
+    }));
+  }
+
+  if (measurements.customMeasurements !== undefined) {
+    normalized.customMeasurements = measurements.customMeasurements.map(
+      (item) => ({
+        name: item.name.trim(),
+        value: Number(item.value),
+        unit: item.unit || "",
+      })
+    );
+  }
+
+  return normalized;
+}
+
+function normalizeDimensions(dimensions) {
+  if (!dimensions) return undefined;
+
+  const normalized = {
+    shape: dimensions.shape || "",
+    unit: dimensions.unit || "",
+  };
+
+  // Preserve the original fields for existing projects and API consumers.
+  for (const field of ["length", "width", "height"]) {
+    const value = dimensions[field];
+
+    normalized[field] =
+      value === undefined || value === null || value === ""
+        ? undefined
+        : Number(value);
+  }
+
+  if (dimensions.measurements !== undefined) {
+    normalized.measurements = normalizeMeasurementSet(
+      dimensions.measurements
+    );
+  }
+
+  if (dimensions.components !== undefined) {
+    normalized.components = dimensions.components.map((component) => ({
+      name: component.name || "",
+      shape: component.shape || "",
+      quantity:
+        component.quantity === undefined || component.quantity === ""
+          ? 1
+          : Number(component.quantity),
+      unit: component.unit || "",
+      position: component.position
+        ? {
+            x: component.position.x === undefined || component.position.x === null || component.position.x === ""
+              ? undefined
+              : Number(component.position.x),
+            y: component.position.y === undefined || component.position.y === null || component.position.y === ""
+              ? undefined
+              : Number(component.position.y),
+            z: component.position.z === undefined || component.position.z === null || component.position.z === ""
+              ? undefined
+              : Number(component.position.z),
+          }
+        : undefined,
+      instances: Array.isArray(component.instances)
+        ? component.instances.map((instance) => ({
+            x: instance.x === undefined || instance.x === null || instance.x === ""
+              ? undefined
+              : Number(instance.x),
+            y: instance.y === undefined || instance.y === null || instance.y === ""
+              ? undefined
+              : Number(instance.y),
+            z: instance.z === undefined || instance.z === null || instance.z === ""
+              ? undefined
+              : Number(instance.z),
+          }))
+        : [],
+      measurements: normalizeMeasurementSet(
+        component.measurements,
+        true
+      ),
+      technicalRequirements: component.technicalRequirements || "",
+    }));
+  }
+
   return normalized;
 }
 
@@ -662,7 +1025,6 @@ router.post('/', adminAuth, upload.single('cadFile'), async (req, res) => {
 // PUT: Edit only a project owned by the logged-in customer.
 router.put('/mine/:id', customerAuth, upload.single('cadFile'), async (req, res) => {
   let newlyUploadedFile = null;
-
   try {
     const { id } = req.params;
 

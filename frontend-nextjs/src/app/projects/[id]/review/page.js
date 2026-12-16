@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import ProductGeometryPreview from "@/app/components/ProductGeometryPreview";
 const PRODUCT_CATEGORIES = [
   "Smart Devices",
   "Consumer Electronics",
@@ -78,6 +79,25 @@ export default function SpecificationReviewPage() {
   const projectId = params.id;
 
   const [form, setForm] = useState(initialForm);
+  const [dimensions, setDimensions] = useState({
+    shape: "",
+    unit: "mm",
+    length: "",
+    width: "",
+    height: "",
+    measurements: {
+      diameter: "",
+      innerDiameter: "",
+      outerDiameter: "",
+      radius: "",
+      thickness: "",
+      depth: "",
+      angle: "",
+      sections: [],
+      customMeasurements: [],
+    },
+    components: [],
+  });
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -113,6 +133,72 @@ export default function SpecificationReviewPage() {
         const requirements = record.technicalRequirements || {};
 
         setProject(record);
+        setDimensions({
+          shape: dimensions.shape ||
+            (dimensions.length || dimensions.width || dimensions.height ? "cuboid" : ""),
+          unit: dimensions.unit || "mm",
+          length: dimensions.length ?? "",
+          width: dimensions.width ?? "",
+          height: dimensions.height ?? "",
+          measurements: {
+            diameter: dimensions.measurements?.diameter ?? "",
+            innerDiameter: dimensions.measurements?.innerDiameter ?? "",
+            outerDiameter: dimensions.measurements?.outerDiameter ?? "",
+            radius: dimensions.measurements?.radius ?? "",
+            thickness: dimensions.measurements?.thickness ?? "",
+            depth: dimensions.measurements?.depth ?? "",
+            angle: dimensions.measurements?.angle ?? "",
+            sections: Array.isArray(dimensions.measurements?.sections)
+              ? dimensions.measurements.sections.map((section) => ({
+                  diameter: section.diameter ?? "",
+                  length: section.length ?? "",
+                }))
+              : [],
+            customMeasurements: Array.isArray(dimensions.measurements?.customMeasurements)
+              ? dimensions.measurements.customMeasurements
+              : [],
+          },
+          components: Array.isArray(dimensions.components)
+            ? dimensions.components.map((component) => ({
+                ...component,
+                unit: component.unit || dimensions.unit || "mm",
+                position: {
+                  x: component.position?.x ?? "",
+                  y: component.position?.y ?? "",
+                  z: component.position?.z ?? "",
+                },
+                instances: Array.isArray(component.instances)
+                  ? component.instances.map((instance) => ({
+                      x: instance.x ?? "",
+                      y: instance.y ?? "",
+                      z: instance.z ?? "",
+                    }))
+                  : [],
+                quantity: component.quantity ?? 1,
+                measurements: {
+                  length: component.measurements?.length ?? "",
+                  width: component.measurements?.width ?? "",
+                  height: component.measurements?.height ?? "",
+                  diameter: component.measurements?.diameter ?? "",
+                  innerDiameter: component.measurements?.innerDiameter ?? "",
+                  outerDiameter: component.measurements?.outerDiameter ?? "",
+                  radius: component.measurements?.radius ?? "",
+                  thickness: component.measurements?.thickness ?? "",
+                  depth: component.measurements?.depth ?? "",
+                  angle: component.measurements?.angle ?? "",
+                  sections: Array.isArray(component.measurements?.sections)
+                    ? component.measurements.sections.map((section) => ({
+                        diameter: section.diameter ?? "",
+                        length: section.length ?? "",
+                      }))
+                    : [],
+                  customMeasurements: Array.isArray(component.measurements?.customMeasurements)
+                    ? component.measurements.customMeasurements
+                    : [],
+                },
+              }))
+            : [],
+        });
         setForm({
           productName: record.productName || "",
           productCategories: Array.isArray(record.productCategories) &&
@@ -208,12 +294,7 @@ export default function SpecificationReviewPage() {
     data.append("deliveryLocation", form.deliveryLocation.trim());
     data.append("requiredDeliveryDate", form.requiredDeliveryDate);
 
-    data.append("dimensions", JSON.stringify({
-      length: form.length,
-      width: form.width,
-      height: form.height,
-      unit: form.unit,
-    }));
+    data.append("dimensions", JSON.stringify(dimensions));
 
     data.append("technicalRequirements", JSON.stringify({
       tolerances: form.tolerances.trim(),
@@ -225,6 +306,8 @@ export default function SpecificationReviewPage() {
 
     try {
       setSaving(true);
+
+
 
       await updateCustomerProject(projectId, data, token);
       await confirmCustomerSpecifications(projectId, token);
@@ -441,25 +524,671 @@ export default function SpecificationReviewPage() {
 
           <section style={sectionStyle}>
             <div>
-              <h2 style={{ margin: 0, fontSize: 18 }}>Product dimensions</h2>
+              <h2 style={{ margin: 0, fontSize: 18 }}>Product geometry and dimensions</h2>
               <p style={{ color: "#94a3b8", fontSize: 13, marginBottom: 0 }}>
-                Optional. Enter verified dimensions only.
+                Optional. Select the closest shape and enter only verified measurements.
+                Leave unknown values blank.
               </p>
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 16 }}>
-              {input("length", "Length", { type: "number", min: "0", step: "any" })}
-              {input("width", "Width", { type: "number", min: "0", step: "any" })}
-              {input("height", "Height", { type: "number", min: "0", step: "any" })}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
+              <label style={labelStyle}>
+                Product shape
+                <select
+                  value={dimensions.shape}
+                  onChange={(event) => setDimensions((prev) => ({ ...prev, shape: event.target.value }))}
+                  style={fieldStyle}
+                >
+                  <option value="">Not specified</option>
+                  <option value="cuboid">Cuboid / rectangular block</option>
+                  <option value="cylinder">Cylinder</option>
+                  <option value="stepped-cylinder">Stepped cylinder</option>
+                  <option value="bottle-profile">Bottle profile</option>
+                  <option value="sphere">Sphere</option>
+                  <option value="cone">Cone</option>
+                  <option value="frustum">Frustum / truncated cone</option>
+                  <option value="plate">Plate / sheet</option>
+                  <option value="tube">Tube / pipe</option>
+                  <option value="rod">Rod / shaft</option>
+                  <option value="disc">Disc</option>
+                  <option value="ring">Ring / washer</option>
+                  <option value="extrusion">Extrusion / profile</option>
+                  <option value="polygonal">Polygonal shape</option>
+                  <option value="custom">Custom / irregular</option>
+                  <option value="multi-component">Multi-component product</option>
+                </select>
+              </label>
+
               <label style={labelStyle}>
                 Measurement unit
-                <select name="unit" value={form.unit} onChange={handleChange} style={fieldStyle}>
+                <select
+                  value={dimensions.unit}
+                  onChange={(event) => setDimensions((prev) => ({ ...prev, unit: event.target.value }))}
+                  style={fieldStyle}
+                >
                   <option value="mm">Millimetres (mm)</option>
                   <option value="cm">Centimetres (cm)</option>
+                  <option value="m">Metres (m)</option>
                   <option value="in">Inches (in)</option>
+                  <option value="ft">Feet (ft)</option>
                 </select>
               </label>
             </div>
+
+            {(() => {
+              const fieldSets = {
+                cuboid: [["length", "Length", true], ["width", "Width", true], ["height", "Height", true]],
+                cylinder: [["diameter", "Diameter"], ["height", "Height", true]],
+                sphere: [["diameter", "Diameter"], ["radius", "Radius"]],
+                cone: [["diameter", "Base diameter"], ["height", "Height", true], ["angle", "Cone angle"]],
+                frustum: [["diameter", "Top diameter"], ["outerDiameter", "Bottom diameter"], ["height", "Height", true]],
+                plate: [["length", "Length", true], ["width", "Width", true], ["thickness", "Thickness"]],
+                tube: [["length", "Length", true], ["outerDiameter", "Outer diameter"], ["innerDiameter", "Inner diameter"]],
+                rod: [["length", "Length", true], ["diameter", "Diameter"]],
+                disc: [["diameter", "Diameter"], ["thickness", "Thickness"]],
+                ring: [["outerDiameter", "Outer diameter"], ["innerDiameter", "Inner diameter"], ["thickness", "Thickness"]],
+                extrusion: [["length", "Extrusion length", true], ["width", "Profile width", true], ["height", "Profile height", true]],
+                polygonal: [["length", "Length", true], ["width", "Width", true], ["height", "Height", true], ["thickness", "Thickness"]],
+                custom: [["length", "Overall length", true], ["width", "Overall width", true], ["height", "Overall height", true], ["depth", "Depth"]],
+              };
+
+              const fields = fieldSets[dimensions.shape] || [];
+              return fields.length > 0 ? (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 16 }}>
+                  {fields.map(([key, label, legacy]) => (
+                    <label key={key} style={labelStyle}>
+                      {label} ({dimensions.unit})
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={legacy ? dimensions[key] : dimensions.measurements[key]}
+                        onChange={(event) => {
+                          const value = event.target.value;
+                          setDimensions((prev) => legacy
+                            ? { ...prev, [key]: value }
+                            : { ...prev, measurements: { ...prev.measurements, [key]: value } }
+                          );
+                        }}
+                        style={fieldStyle}
+                      />
+                    </label>
+                  ))}
+                </div>
+              ) : null;
+            })()}
+
+            {dimensions.shape === "stepped-cylinder" && (
+              <div style={{ display: "grid", gap: 12 }}>
+                <p style={{ color: "#cbd5e1", fontSize: 13, margin: 0 }}>
+                  Add cylindrical sections in axial order. Maximum 20 sections.
+                </p>
+                {(dimensions.measurements.sections || []).map((section, index) => (
+                  <div key={index} style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr)) auto",
+                    gap: 12,
+                    alignItems: "end",
+                    padding: 12,
+                    border: "1px solid #334155",
+                    borderRadius: 8,
+                  }}>
+                    <label style={labelStyle}>
+                      Section {index + 1} diameter ({dimensions.unit})
+                      <input type="number" min="0" step="any"
+                        value={section.diameter}
+                        onChange={(event) => setDimensions((prev) => ({
+                          ...prev,
+                          measurements: {
+                            ...prev.measurements,
+                            sections: prev.measurements.sections.map((item, i) =>
+                              i === index ? { ...item, diameter: event.target.value } : item
+                            ),
+                          },
+                        }))}
+                        style={fieldStyle}
+                      />
+                    </label>
+                    <label style={labelStyle}>
+                      Axial length ({dimensions.unit})
+                      <input type="number" min="0" step="any"
+                        value={section.length}
+                        onChange={(event) => setDimensions((prev) => ({
+                          ...prev,
+                          measurements: {
+                            ...prev.measurements,
+                            sections: prev.measurements.sections.map((item, i) =>
+                              i === index ? { ...item, length: event.target.value } : item
+                            ),
+                          },
+                        }))}
+                        style={fieldStyle}
+                      />
+                    </label>
+                    <button type="button"
+                      onClick={() => setDimensions((prev) => ({
+                        ...prev,
+                        measurements: {
+                          ...prev.measurements,
+                          sections: prev.measurements.sections.filter((_, i) => i !== index),
+                        },
+                      }))}
+                      style={{ color: "#fca5a5", background: "transparent",
+                        border: "1px solid #7f1d1d", borderRadius: 6,
+                        padding: "8px 10px", cursor: "pointer" }}
+                    >Remove</button>
+                  </div>
+                ))}
+                <button type="button"
+                  disabled={(dimensions.measurements.sections || []).length >= 20}
+                  onClick={() => setDimensions((prev) => ({
+                    ...prev,
+                    measurements: {
+                      ...prev.measurements,
+                      sections: [...(prev.measurements.sections || []),
+                        { diameter: "", length: "" }],
+                    },
+                  }))}
+                  style={{ justifySelf: "start", padding: "10px 14px",
+                    borderRadius: 7, border: "1px solid #475569",
+                    background: "#1e293b", color: "#e2e8f0",
+                    cursor: "pointer" }}
+                >+ Add section</button>
+              </div>
+            )}
+
+            {dimensions.shape === "bottle-profile" && (
+              <div style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+                gap: 16,
+              }}>
+                {[
+                  ["bodyDiameter", "Body diameter"],
+                  ["bodyHeight", "Body height"],
+                  ["neckDiameter", "Neck diameter"],
+                  ["neckHeight", "Neck height"],
+                  ["shoulderHeight", "Shoulder height"],
+                ].map(([key, label]) => {
+                  const entry = (dimensions.measurements.customMeasurements || [])
+                    .find((item) => item.name === key);
+
+                  return (
+                    <label key={key} style={labelStyle}>
+                      {label} ({dimensions.unit})
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={entry?.value ?? ""}
+                        onChange={(event) => {
+                          const value = event.target.value;
+                          setDimensions((prev) => {
+                            const existing = prev.measurements.customMeasurements || [];
+                            const retained = existing.filter((item) => item.name !== key);
+
+                            return {
+                              ...prev,
+                              measurements: {
+                                ...prev.measurements,
+                                customMeasurements: value === ""
+                                  ? retained
+                                  : [...retained, {
+                                      name: key,
+                                      value,
+                                      unit: prev.unit,
+                                    }],
+                              },
+                            };
+                          });
+                        }}
+                        style={fieldStyle}
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+
+            {dimensions.shape === "multi-component" && (
+              <div style={{ display: "grid", gap: 12 }}>
+                <p style={{ color: "#cbd5e1", fontSize: 13, margin: 0 }}>
+                  Add each distinct part of the product and describe its geometry separately.
+                </p>
+                {dimensions.components.map((component, index) => (
+                  <div key={index} style={{
+                    display: "grid",
+                    gap: 12,
+                    padding: 14,
+                    border: "1px solid #334155",
+                    borderRadius: 8,
+                  }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "center" }}>
+                      <strong style={{ color: "#e2e8f0" }}>Component {index + 1}</strong>
+                      <button
+                        type="button"
+                        onClick={() => setDimensions((prev) => ({
+                          ...prev,
+                          components: prev.components.filter((_, i) => i !== index),
+                        }))}
+                        style={{ color: "#fca5a5", background: "transparent", border: "1px solid #7f1d1d", borderRadius: 6, padding: "6px 10px", cursor: "pointer" }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
+                      <label style={labelStyle}>
+                        Component name
+                        <input
+                          value={component.name || ""}
+                          onChange={(event) => setDimensions((prev) => ({
+                            ...prev,
+                            components: prev.components.map((item, i) => i === index ? { ...item, name: event.target.value } : item),
+                          }))}
+                          style={fieldStyle}
+                          placeholder="e.g. Outer casing"
+                        />
+                      </label>
+                      <label style={labelStyle}>
+                        Component shape
+                        <select
+                          value={component.shape || ""}
+                          onChange={(event) => setDimensions((prev) => ({
+                            ...prev,
+                            components: prev.components.map((item, i) => i === index ? { ...item, shape: event.target.value } : item),
+                          }))}
+                          style={fieldStyle}
+                        >
+                          <option value="">Not specified</option>
+                          <option value="cuboid">Cuboid</option>
+                          <option value="cylinder">Cylinder</option>
+                          <option value="stepped-cylinder">Stepped cylinder</option>
+                          <option value="bottle-profile">Bottle profile</option>
+                          <option value="sphere">Sphere</option>
+                          <option value="cone">Cone</option>
+                          <option value="frustum">Frustum</option>
+                          <option value="plate">Plate / sheet</option>
+                          <option value="tube">Tube / pipe</option>
+                          <option value="rod">Rod / shaft</option>
+                          <option value="disc">Disc</option>
+                          <option value="ring">Ring / washer</option>
+                          <option value="extrusion">Extrusion / profile</option>
+                          <option value="polygonal">Polygonal</option>
+                          <option value="custom">Custom / irregular</option>
+                        </select>
+                      </label>
+                      <label style={labelStyle}>
+                        Quantity
+                        <input
+                          type="number"
+                          min="1"
+                          max="100"
+                          step="1"
+                          value={component.quantity ?? 1}
+                          onChange={(event) => {
+                            const rawValue = event.target.value;
+                            const parsedQuantity = Number(rawValue);
+
+                            setDimensions((prev) => ({
+                              ...prev,
+                              components: prev.components.map((item, i) => {
+                                if (i !== index) return item;
+
+                                const updated = {
+                                  ...item,
+                                  quantity: rawValue,
+                                };
+
+                                if (
+                                  Number.isInteger(parsedQuantity) &&
+                                  parsedQuantity >= 1 &&
+                                  parsedQuantity <= 100
+                                ) {
+                                  const existingInstances = Array.isArray(item.instances)
+                                    ? item.instances
+                                    : [];
+
+                                  updated.instances = parsedQuantity > 1
+                                    ? Array.from(
+                                        { length: parsedQuantity },
+                                        (_, instanceIndex) => existingInstances[instanceIndex] || {
+                                          x: "",
+                                          y: "",
+                                          z: "",
+                                        }
+                                      )
+                                    : [];
+                                }
+
+                                return updated;
+                              }),
+                            }));
+                          }}
+                          style={fieldStyle}
+                        />
+                      </label>
+                      <label style={labelStyle}>
+                        Unit
+                        <select
+                          value={component.unit || dimensions.unit}
+                          onChange={(event) => setDimensions((prev) => ({
+                            ...prev,
+                            components: prev.components.map((item, i) => i === index ? { ...item, unit: event.target.value } : item),
+                          }))}
+                          style={fieldStyle}
+                        >
+                          <option value="mm">mm</option>
+                          <option value="cm">cm</option>
+                          <option value="m">m</option>
+                          <option value="in">in</option>
+                          <option value="ft">ft</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                      gap: 12,
+                      padding: 12,
+                      border: "1px solid #334155",
+                      borderRadius: 8,
+                    }}>
+                      <div style={{ gridColumn: "1 / -1", color: "#93c5fd", fontSize: 13, fontWeight: 600 }}>
+                        Representative / group position (centre, relative to origin, in {component.unit || dimensions.unit})
+                      </div>
+                      {["x", "y", "z"].map((axis) => (
+                        <label key={axis} style={labelStyle}>
+                          Position {axis.toUpperCase()}
+                          <input
+                            type="number"
+                            step="any"
+                            value={component.position?.[axis] ?? ""}
+                            onChange={(event) => setDimensions((prev) => ({
+                              ...prev,
+                              components: prev.components.map((item, i) => i === index ? {
+                                ...item,
+                                position: {
+                                  ...item.position,
+                                  [axis]: event.target.value,
+                                },
+                              } : item),
+                            }))}
+                            style={fieldStyle}
+                            placeholder="0"
+                          />
+                        </label>
+                      ))}
+                      <div style={{ gridColumn: "1 / -1", color: "#94a3b8", fontSize: 12 }}>
+                        This is a representative centre position. For repeated components, enter each actual instance position below. Leave unknown coordinates blank.
+                      </div>
+                    </div>
+
+                    {Number(component.quantity) > 1 && (
+                      <div style={{
+                        display: "grid",
+                        gap: 12,
+                        padding: 12,
+                        border: "1px solid #475569",
+                        borderRadius: 8,
+                      }}>
+                        <div style={{ color: "#93c5fd", fontSize: 13, fontWeight: 600 }}>
+                          Individual instance centre positions ({component.quantity} instances, in {component.unit || dimensions.unit})
+                        </div>
+                        {(Array.isArray(component.instances) ? component.instances : []).map((instance, instanceIndex) => (
+                          <div key={instanceIndex} style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
+                            gap: 10,
+                            padding: 10,
+                            border: "1px solid #334155",
+                            borderRadius: 6,
+                          }}>
+                            <div style={{ gridColumn: "1 / -1", color: "#e2e8f0", fontSize: 12, fontWeight: 600 }}>
+                              Instance {instanceIndex + 1} — centre coordinates
+                            </div>
+                            {["x", "y", "z"].map((axis) => (
+                              <label key={axis} style={labelStyle}>
+                                Position {axis.toUpperCase()}
+                                <input
+                                  type="number"
+                                  step="any"
+                                  value={instance?.[axis] ?? ""}
+                                  onChange={(event) => setDimensions((prev) => ({
+                                    ...prev,
+                                    components: prev.components.map((item, i) => {
+                                      if (i !== index) return item;
+
+                                      const instances = Array.isArray(item.instances)
+                                        ? [...item.instances]
+                                        : [];
+
+                                      instances[instanceIndex] = {
+                                        ...(instances[instanceIndex] || { x: "", y: "", z: "" }),
+                                        [axis]: event.target.value,
+                                      };
+
+                                      return { ...item, instances };
+                                    }),
+                                  }))}
+                                  style={fieldStyle}
+                                  placeholder="Enter centre coordinate"
+                                />
+                              </label>
+                            ))}
+                          </div>
+                        ))}
+                        <div style={{ color: "#94a3b8", fontSize: 12 }}>
+                          Every repeated part needs all three centre coordinates before the assembly preview can show the complete arrangement. Unknown positions may remain blank while you work.
+                        </div>
+                      </div>
+                    )}
+
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12 }}>
+                      {["length", "width", "height", "diameter", "innerDiameter", "outerDiameter", "radius", "thickness", "depth", "angle"].map((key) => (
+                        <label key={key} style={labelStyle}>
+                          {key.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase())}
+                          <input
+                            type="number"
+                            min="0"
+                            step="any"
+                            value={component.measurements?.[key] ?? ""}
+                            onChange={(event) => setDimensions((prev) => ({
+                              ...prev,
+                              components: prev.components.map((item, i) => i === index ? {
+                                ...item,
+                                measurements: { ...item.measurements, [key]: event.target.value },
+                              } : item),
+                            }))}
+                            style={fieldStyle}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    {component.shape === "stepped-cylinder" && (
+                      <div style={{ display: "grid", gap: 12 }}>
+                        <p style={{ color: "#cbd5e1", fontSize: 13, margin: 0 }}>
+                          Add this component's cylindrical sections in axial order.
+                          Maximum 20 sections.
+                        </p>
+                        {(component.measurements?.sections || []).map((section, sectionIndex) => (
+                          <div key={sectionIndex} style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr)) auto",
+                            gap: 12, alignItems: "end", padding: 12,
+                            border: "1px solid #334155", borderRadius: 8,
+                          }}>
+                            <label style={labelStyle}>
+                              Section {sectionIndex + 1} diameter ({component.unit || dimensions.unit})
+                              <input type="number" min="0" step="any"
+                                value={section.diameter}
+                                onChange={(event) => setDimensions((prev) => ({
+                                  ...prev,
+                                  components: prev.components.map((item, i) => i === index ? {
+                                    ...item,
+                                    measurements: {
+                                      ...item.measurements,
+                                      sections: (item.measurements?.sections || []).map((entry, j) =>
+                                        j === sectionIndex ? { ...entry, diameter: event.target.value } : entry
+                                      ),
+                                    },
+                                  } : item),
+                                }))}
+                                style={fieldStyle}
+                              />
+                            </label>
+                            <label style={labelStyle}>
+                              Axial length ({component.unit || dimensions.unit})
+                              <input type="number" min="0" step="any"
+                                value={section.length}
+                                onChange={(event) => setDimensions((prev) => ({
+                                  ...prev,
+                                  components: prev.components.map((item, i) => i === index ? {
+                                    ...item,
+                                    measurements: {
+                                      ...item.measurements,
+                                      sections: (item.measurements?.sections || []).map((entry, j) =>
+                                        j === sectionIndex ? { ...entry, length: event.target.value } : entry
+                                      ),
+                                    },
+                                  } : item),
+                                }))}
+                                style={fieldStyle}
+                              />
+                            </label>
+                            <button type="button"
+                              onClick={() => setDimensions((prev) => ({
+                                ...prev,
+                                components: prev.components.map((item, i) => i === index ? {
+                                  ...item,
+                                  measurements: {
+                                    ...item.measurements,
+                                    sections: (item.measurements?.sections || []).filter((_, j) => j !== sectionIndex),
+                                  },
+                                } : item),
+                              }))}
+                              style={{ color: "#fca5a5", background: "transparent",
+                                border: "1px solid #7f1d1d", borderRadius: 6,
+                                padding: "8px 10px", cursor: "pointer" }}
+                            >Remove</button>
+                          </div>
+                        ))}
+                        <button type="button"
+                          disabled={(component.measurements?.sections || []).length >= 20}
+                          onClick={() => setDimensions((prev) => ({
+                            ...prev,
+                            components: prev.components.map((item, i) => i === index ? {
+                              ...item,
+                              measurements: {
+                                ...item.measurements,
+                                sections: [...(item.measurements?.sections || []),
+                                  { diameter: "", length: "" }],
+                              },
+                            } : item),
+                          }))}
+                          style={{ justifySelf: "start", padding: "10px 14px",
+                            borderRadius: 7, border: "1px solid #475569",
+                            background: "#1e293b", color: "#e2e8f0",
+                            cursor: "pointer" }}
+                        >+ Add section</button>
+                      </div>
+                    )}
+
+                    {component.shape === "bottle-profile" && (
+                      <div style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                        gap: 12,
+                      }}>
+                        {[
+                          ["bodyDiameter", "Body diameter"],
+                          ["bodyHeight", "Body height"],
+                          ["neckDiameter", "Neck diameter"],
+                          ["neckHeight", "Neck height"],
+                          ["shoulderHeight", "Shoulder height"],
+                        ].map(([key, label]) => {
+                          const entry = (component.measurements?.customMeasurements || [])
+                            .find((item) => item.name === key);
+
+                          return (
+                            <label key={key} style={labelStyle}>
+                              {label} ({component.unit || dimensions.unit})
+                              <input
+                                type="number"
+                                min="0"
+                                step="any"
+                                value={entry?.value ?? ""}
+                                onChange={(event) => {
+                                  const value = event.target.value;
+                                  setDimensions((prev) => ({
+                                    ...prev,
+                                    components: prev.components.map((item, i) => {
+                                      if (i !== index) return item;
+
+                                      const existing = item.measurements?.customMeasurements || [];
+                                      const retained = existing.filter((measurement) =>
+                                        measurement.name !== key
+                                      );
+
+                                      return {
+                                        ...item,
+                                        measurements: {
+                                          ...item.measurements,
+                                          customMeasurements: value === ""
+                                            ? retained
+                                            : [...retained, {
+                                                name: key,
+                                                value,
+                                                unit: item.unit || prev.unit,
+                                              }],
+                                        },
+                                      };
+                                    }),
+                                  }));
+                                }}
+                                style={fieldStyle}
+                              />
+                            </label>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    <label style={labelStyle}>
+                      Component technical details
+                      <textarea
+                        rows={2}
+                        value={component.technicalRequirements || ""}
+                        onChange={(event) => setDimensions((prev) => ({
+                          ...prev,
+                          components: prev.components.map((item, i) => i === index ? { ...item, technicalRequirements: event.target.value } : item),
+                        }))}
+                        style={{ ...fieldStyle, resize: "vertical" }}
+                        placeholder="Optional tolerances, finish or other details"
+                      />
+                    </label>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setDimensions((prev) => ({
+                    ...prev,
+                    components: [...prev.components, {
+                      name: "",
+                      shape: "",
+                      quantity: 1,
+                      unit: prev.unit || "mm",
+                      measurements: { sections: [], customMeasurements: [] },
+                      position: { x: "", y: "", z: "" },
+                      technicalRequirements: "",
+                    }],
+                  }))}
+                  style={{ justifySelf: "start", padding: "10px 14px", borderRadius: 7, border: "1px solid #475569", background: "#1e293b", color: "#e2e8f0", cursor: "pointer" }}
+                >
+                  + Add component
+                </button>
+              </div>
+            )}
+            <ProductGeometryPreview dimensions={dimensions} />
           </section>
 
           <section style={sectionStyle}>

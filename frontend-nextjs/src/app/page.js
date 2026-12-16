@@ -1,25 +1,37 @@
 import Link from "next/link";
 import Image from "next/image";
+import {
+  ClipboardList,
+  Factory,
+  FileCheck,
+  ShieldCheck,
+  Target,
+  MessagesSquare,
+  Scale,
+  UserRound,
+  Building2,
+  BarChart3,
+} from "lucide-react";
 import styles from "./landing.module.css";
 
 const steps = [
   {
     number: "01",
-    icon: "▤",
+    Icon: ClipboardList,
     title: "Submit Your Product",
     description:
       "Upload your product specifications and CAD files. Tell us about your materials, processes and production requirements.",
   },
   {
     number: "02",
-    icon: "◎",
+    Icon: Factory,
     title: "Find Matching Manufacturers",
     description:
       "GMM evaluates your requirements and connects your project with manufacturers that match your production needs.",
   },
   {
     number: "03",
-    icon: "↗",
+    Icon: FileCheck,
     title: "Compare Quotes & Choose",
     description:
       "Request quotations, review supplier responses and compare offers to make informed sourcing decisions.",
@@ -28,22 +40,22 @@ const steps = [
 
 const benefits = [
   {
-    icon: "✓",
+    Icon: ShieldCheck,
     title: "Verified Manufacturers",
     description: "Connect with manufacturers reviewed through our verification process.",
   },
   {
-    icon: "⌕",
+    Icon: Target,
     title: "Smarter Matching",
     description: "Find potential manufacturing partners based on your project requirements.",
   },
   {
-    icon: "⇄",
+    Icon: MessagesSquare,
     title: "Centralized RFQs",
     description: "Manage quotation requests and supplier responses in one workspace.",
   },
   {
-    icon: "◷",
+    Icon: Scale,
     title: "Clearer Decisions",
     description: "Compare supplier quotations and make more informed sourcing choices.",
   },
@@ -123,7 +135,7 @@ export default function HomePage() {
 
           <h1 className={styles.heroTitle}>
             Connect.
-            <span>Source. Grow.</span>
+            <span>Source. <strong>Grow.</strong></span>
           </h1>
 
           <p className={styles.heroDescription}>
@@ -141,11 +153,17 @@ export default function HomePage() {
               Discover How It Works
             </a>
           </div>
+
+          <div className={styles.heroTrust}>
+            <div><ShieldCheck size={20} /><span>Verified<br />Manufacturers</span></div>
+            <div><Target size={20} /><span>Smart Matching</span></div>
+            <div><BarChart3 size={20} /><span>Transparent<br />Process</span></div>
+          </div>
         </div>
 
         <div className={styles.heroVisual}>
           <Image
-            src="/gmm-manufacturing-hero.png"
+            src="/gmm-hero-original.jpg"
             alt="Industrial robotic arm operating on a modern manufacturing production line"
             fill
             priority
@@ -168,7 +186,7 @@ export default function HomePage() {
 
         <div className={styles.accountTypesGrid}>
           <article className={styles.accountTypeCard}>
-            <span className={styles.accountTypeIcon}>01</span>
+            <span className={styles.accountTypeIcon}><UserRound size={20} strokeWidth={1.8} /></span>
             <h3>I&apos;m a Customer</h3>
             <p>
               Find suitable manufacturing partners, create sourcing projects,
@@ -183,7 +201,7 @@ export default function HomePage() {
           </article>
 
           <article className={styles.accountTypeCard}>
-            <span className={styles.accountTypeIcon}>02</span>
+            <span className={styles.accountTypeIcon}><Building2 size={20} strokeWidth={1.8} /></span>
             <h3>I&apos;m a Manufacturer</h3>
             <p>
               Submit your company profile, manufacturing processes,
@@ -211,7 +229,9 @@ export default function HomePage() {
             <article className={styles.step} key={step.number}>
               <span className={styles.stepNumber}>{step.number}</span>
               <div>
-                <span className={styles.stepIcon}>{step.icon}</span>
+                <span className={styles.stepIcon}>
+                  <step.Icon size={22} strokeWidth={1.8} />
+                </span>
                 <h3>{step.title}</h3>
                 <p>{step.description}</p>
               </div>
@@ -231,7 +251,9 @@ export default function HomePage() {
         <div className={styles.benefits}>
           {benefits.map((benefit) => (
             <article className={styles.benefit} key={benefit.title}>
-              <span className={styles.benefitIcon}>{benefit.icon}</span>
+              <span className={styles.benefitIcon}>
+                <benefit.Icon size={21} strokeWidth={1.8} />
+              </span>
               <div>
                 <h3>{benefit.title}</h3>
                 <p>{benefit.description}</p>

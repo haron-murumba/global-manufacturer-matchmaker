@@ -574,26 +574,11 @@ return (
               />
             </label>
 
-            <fieldset style={{
-              border: "1px solid var(--border, #334155)",
-              borderRadius: "9px",
-              padding: "15px",
-              display: "grid",
-              gap: "12px",
-            }}>
+            <fieldset className={styles.categoryFieldset}>
               <legend>Product categories * (select all that apply)</legend>
-              <div style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
-                gap: "12px",
-              }}>
+              <div className={styles.categoryOptions}>
                 {PRODUCT_CATEGORIES.map((category) => (
-                  <label key={category} style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "9px",
-                    cursor: "pointer",
-                  }}>
+                  <label key={category} className={styles.categoryOption}>
                     <input
                       type="checkbox"
                       checked={form.productCategories.includes(category)}

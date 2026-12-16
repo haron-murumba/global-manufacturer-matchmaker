@@ -2146,6 +2146,28 @@ export default function CustomerRFQPage() {
             flex-direction: column;
           }
         }
+
+        /* RFQ accessibility refinement */
+        .rfq-page button:focus-visible,
+        .rfq-page a:focus-visible,
+        .rfq-page input:focus-visible,
+        .rfq-page select:focus-visible,
+        .rfq-page textarea:focus-visible {
+          outline: 2px solid #93c5fd;
+          outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .rfq-page *,
+          .rfq-page *::before,
+          .rfq-page *::after {
+            scroll-behavior: auto !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+          }
+        }
+
       `}</style>
     </main>
   );

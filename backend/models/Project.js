@@ -101,13 +101,169 @@ const projectSchema = new mongoose.Schema(
     },
 
     dimensions: {
+      shape: {
+        type: String,
+        enum: [
+          "",
+          "cuboid",
+          "cylinder",
+          "stepped-cylinder",
+          "bottle-profile",
+          "sphere",
+          "cone",
+          "frustum",
+          "plate",
+          "tube",
+          "rod",
+          "disc",
+          "ring",
+          "extrusion",
+          "polygonal",
+          "custom",
+          "multi-component",
+        ],
+        default: "",
+      },
+
+      unit: {
+        type: String,
+        enum: ["", "mm", "cm", "m", "in", "ft"],
+        default: "",
+      },
+
+      // Legacy fields retained for existing projects and API consumers
       length: { type: Number, min: 0 },
       width: { type: Number, min: 0 },
       height: { type: Number, min: 0 },
-      unit: {
-        type: String,
-        enum: ["", "mm", "cm", "in"],
-        default: "",
+
+      measurements: {
+        sections: {
+          type: [
+            {
+              _id: false,
+              diameter: { type: Number, min: 0, required: true },
+              length: { type: Number, min: 0, required: true },
+            },
+          ],
+          default: [],
+          validate: {
+            validator: (sections) => sections.length <= 20,
+            message: "A stepped cylinder cannot contain more than 20 sections.",
+          },
+        },
+        diameter: { type: Number, min: 0 },
+        innerDiameter: { type: Number, min: 0 },
+        outerDiameter: { type: Number, min: 0 },
+        radius: { type: Number, min: 0 },
+        thickness: { type: Number, min: 0 },
+        depth: { type: Number, min: 0 },
+        angle: { type: Number, min: 0 },
+        customMeasurements: {
+          type: [
+            {
+              name: { type: String, trim: true },
+              value: { type: Number, min: 0 },
+              unit: { type: String, trim: true, default: "" },
+            },
+          ],
+          default: [],
+        },
+      },
+
+      components: {
+        type: [
+          {
+            name: { type: String, trim: true, default: "" },
+            shape: {
+              type: String,
+              enum: [
+                "",
+                "cuboid",
+                "cylinder",
+                "stepped-cylinder",
+                "bottle-profile",
+                "sphere",
+                "cone",
+                "frustum",
+                "plate",
+                "tube",
+                "rod",
+                "disc",
+                "ring",
+                "extrusion",
+                "polygonal",
+                "custom",
+              ],
+              default: "",
+            },
+            quantity: { type: Number, min: 1, default: 1 },
+            unit: {
+              type: String,
+              enum: ["", "mm", "cm", "m", "in", "ft"],
+              default: "",
+            },
+            // Representative/group position retained for compatibility.
+            position: {
+              x: { type: Number },
+              y: { type: Number },
+              z: { type: Number },
+            },
+            // Individual centre coordinates for repeated component instances.
+            instances: {
+              type: [
+                {
+                  _id: false,
+                  x: { type: Number },
+                  y: { type: Number },
+                  z: { type: Number },
+                },
+              ],
+              default: [],
+            },
+            measurements: {
+              sections: {
+                type: [
+                  {
+                    _id: false,
+                    diameter: { type: Number, min: 0, required: true },
+                    length: { type: Number, min: 0, required: true },
+                  },
+                ],
+                default: [],
+                validate: {
+                  validator: (sections) => sections.length <= 20,
+                  message: "A stepped cylinder cannot contain more than 20 sections.",
+                },
+              },
+              length: { type: Number, min: 0 },
+              width: { type: Number, min: 0 },
+              height: { type: Number, min: 0 },
+              diameter: { type: Number, min: 0 },
+              innerDiameter: { type: Number, min: 0 },
+              outerDiameter: { type: Number, min: 0 },
+              radius: { type: Number, min: 0 },
+              thickness: { type: Number, min: 0 },
+              depth: { type: Number, min: 0 },
+              angle: { type: Number, min: 0 },
+              customMeasurements: {
+                type: [
+                  {
+                    name: { type: String, trim: true },
+                    value: { type: Number, min: 0 },
+                    unit: { type: String, trim: true, default: "" },
+                  },
+                ],
+                default: [],
+              },
+            },
+            technicalRequirements: {
+              type: String,
+              trim: true,
+              default: "",
+            },
+          },
+        ],
+        default: [],
       },
     },
 

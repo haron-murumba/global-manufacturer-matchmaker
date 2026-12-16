@@ -995,3 +995,450 @@
 .matchingButton span {
   font-size: 16px;
 }
+
+/* =========================================================
+   GMM PROJECTS PAGE — COMPACT DESIGN REFINEMENT
+========================================================= */
+
+.page {
+  padding: 24px 30px;
+}
+
+.pageHeader {
+  margin-bottom: 14px;
+}
+
+.backLink {
+  font-size: 12px;
+}
+
+.heading {
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  margin-bottom: 7px;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.heading h1 {
+  font-size: 28px;
+}
+
+.description {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.primaryButton {
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.summary {
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.summaryCard {
+  min-height: 105px;
+  padding: 17px 19px;
+  border-radius: 12px;
+}
+
+.summaryCard span {
+  font-size: 11px;
+}
+
+.summaryCard strong {
+  margin-top: 10px;
+  font-size: 29px;
+}
+
+.panel {
+  border-radius: 12px;
+}
+
+.panelHeading {
+  padding: 17px 20px;
+}
+
+.panelHeading h2 {
+  font-size: 16px;
+}
+
+.panelHeading p {
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.refreshButton {
+  padding: 8px 12px;
+  font-size: 11px;
+}
+
+.projectGrid {
+  gap: 15px;
+  padding: 17px;
+}
+
+.projectCard {
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.cardIdentity {
+  gap: 10px;
+}
+
+.projectIcon {
+  width: 37px;
+  height: 37px;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+.cardEyebrow {
+  margin-bottom: 3px;
+  font-size: 8px;
+  letter-spacing: 1.3px;
+}
+
+.cardIdentity h3 {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.cardDescription {
+  min-height: 32px;
+  margin: 11px 0 9px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.categoryList {
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.categoryTag {
+  padding: 4px 8px;
+  font-size: 9px;
+}
+
+.specificationRow {
+  padding: 10px 0;
+}
+
+.specificationRow > div {
+  gap: 3px;
+}
+
+.specificationRow strong {
+  font-size: 11px;
+}
+
+.confirmedBadge,
+.pendingBadge {
+  padding: 5px 8px;
+  font-size: 8px;
+}
+
+.detailsGrid {
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.detailItem {
+  gap: 5px;
+}
+
+.detailLabel {
+  font-size: 8px;
+  letter-spacing: 0.8px;
+}
+
+.detailItem strong {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.fileRow {
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.fileIdentity {
+  gap: 9px;
+}
+
+.fileIcon {
+  width: 30px;
+  height: 34px;
+  font-size: 8px;
+}
+
+.fileIdentity strong {
+  margin-top: 3px;
+  font-size: 10px;
+}
+
+.fileAvailable,
+.fileMissing {
+  font-size: 9px;
+}
+
+.cardActions {
+  gap: 9px;
+  padding-top: 14px;
+}
+
+.reviewButton {
+  min-height: 38px;
+  padding: 9px 12px;
+  font-size: 11px;
+}
+
+.matchingButton {
+  min-height: 37px;
+  padding: 8px 12px;
+  font-size: 10px;
+}
+
+.secondaryActions {
+  gap: 7px;
+}
+
+.secondaryActions .actionButton,
+.deleteButton {
+  min-height: 31px;
+  padding: 6px 10px;
+  font-size: 9px;
+}
+
+.error,
+.success {
+  margin: 12px 0;
+  padding: 10px 13px;
+  font-size: 12px;
+}
+
+.message,
+.empty {
+  padding: 35px 18px;
+}
+
+.modal {
+  padding: 23px;
+}
+
+.modalHeading {
+  margin-bottom: 18px;
+}
+
+.form {
+  gap: 13px;
+}
+
+.form input,
+.form textarea,
+.form select {
+  padding: 10px 11px;
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: 20px 14px;
+  }
+
+  .heading {
+    gap: 13px;
+    margin-bottom: 18px;
+  }
+
+  .heading h1 {
+    font-size: 25px;
+  }
+
+  .summary {
+    gap: 10px;
+    margin-bottom: 17px;
+  }
+
+  .summaryCard {
+    min-height: 85px;
+    padding: 13px 16px;
+  }
+
+  .summaryCard strong {
+    margin-top: 7px;
+    font-size: 25px;
+  }
+
+  .projectGrid {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .projectCard {
+    padding: 15px;
+  }
+
+  .panelHeading {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 16px 11px;
+  }
+
+  .projectGrid {
+    padding: 9px;
+    gap: 10px;
+  }
+
+  .projectCard {
+    padding: 13px;
+  }
+
+  .modal {
+    padding: 17px;
+  }
+}
+
+
+/* CENTRED AND COMPACT PROJECTS HEADER */
+.pageHeader {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.backLink {
+  justify-content: center;
+  font-size: 11px;
+}
+
+.heading {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.eyebrow {
+  margin-bottom: 5px;
+  font-size: 9px;
+}
+
+.heading h1 {
+  font-size: 27px;
+}
+
+.description {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.primaryButton {
+  padding: 9px 15px;
+  font-size: 11px;
+  border-radius: 8px;
+}
+
+@media (max-width: 480px) {
+  .heading h1 {
+    font-size: 24px;
+  }
+
+  .description {
+    max-width: 320px;
+  }
+}
+
+/* Product category selection */
+.categoryFieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #344861;
+  border-radius: 9px;
+}
+
+.categoryFieldset legend {
+  padding: 0 6px;
+  color: #bdcce0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.categoryOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.form .categoryOption {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.form .categoryOption input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 0;
+  accent-color: #3b82f6;
+}
+
+.categoryFieldset:focus-within {
+  border-color: #638ff4;
+}
+
+@media (max-width: 480px) {
+  .categoryOptions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* PROJECT PAGE ACCESSIBILITY REFINEMENT */
+.reviewButton:focus-visible,
+.matchingButton:focus-visible,
+.secondaryActions .actionButton:focus-visible,
+.deleteButton:focus-visible,
+.refreshButton:focus-visible,
+.primaryButton:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projectCard,
+  .summaryCard,
+  .primaryButton,
+  .reviewButton,
+  .matchingButton,
+  .secondaryActions button {
+    transition: none;
+  }
+
+  .projectCard:hover,
+  .summaryCard:hover,
+  .primaryButton:hover {
+    transform: none;
+  }
+}

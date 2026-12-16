@@ -642,6 +642,272 @@ export default function SupplierRFQPage() {
                       )}
                     </div>
 
+                    {(() => {
+                      const geometry = rfq.projectDimensions || {};
+                      const technical = rfq.projectTechnicalRequirements || {};
+
+                      const shapeLabels = {
+                        cuboid: "Cuboid / rectangular block",
+                        cylinder: "Cylinder",
+                        sphere: "Sphere",
+                        cone: "Cone",
+                        frustum: "Frustum / truncated cone",
+                        plate: "Plate / sheet",
+                        tube: "Tube / pipe",
+                        rod: "Rod / shaft",
+                        disc: "Disc",
+                        ring: "Ring / washer",
+                        extrusion: "Extrusion / profile",
+                        polygonal: "Polygonal",
+                        custom: "Custom / irregular",
+                        "multi-component": "Multi-component product",
+                        "stepped-cylinder": "Stepped cylinder",
+                        "bottle-profile": "Bottle profile",
+                      };
+
+                      const fieldSets = {
+                        cuboid: [["length", "Length"], ["width", "Width"], ["height", "Height"]],
+                        cylinder: [["diameter", "Diameter"], ["height", "Height"]],
+                        sphere: [["diameter", "Diameter"], ["radius", "Radius"]],
+                        cone: [["diameter", "Base diameter"], ["height", "Height"], ["angle", "Cone angle"]],
+                        frustum: [["diameter", "Top diameter"], ["outerDiameter", "Bottom diameter"], ["height", "Height"]],
+                        plate: [["length", "Length"], ["width", "Width"], ["thickness", "Thickness"]],
+                        tube: [["length", "Length"], ["outerDiameter", "Outer diameter"], ["innerDiameter", "Inner diameter"]],
+                        rod: [["length", "Length"], ["diameter", "Diameter"]],
+                        disc: [["diameter", "Diameter"], ["thickness", "Thickness"]],
+                        ring: [["outerDiameter", "Outer diameter"], ["innerDiameter", "Inner diameter"], ["thickness", "Thickness"]],
+                        extrusion: [["length", "Extrusion length"], ["width", "Profile width"], ["height", "Profile height"]],
+                        polygonal: [["length", "Length"], ["width", "Width"], ["height", "Height"], ["thickness", "Thickness"]],
+                        custom: [["length", "Overall length"], ["width", "Overall width"], ["height", "Overall height"], ["depth", "Depth"]],
+                        "stepped-cylinder": [],
+                        "bottle-profile": [],
+                      };
+
+                      const unit = geometry.unit || "mm";
+                      const hasLegacyDimensions = ["length", "width", "height"].some(
+                        (key) => geometry[key] !== undefined && geometry[key] !== null && geometry[key] !== ""
+                      );
+                      const shape = geometry.shape || (hasLegacyDimensions ? "cuboid" : "");
+                      const measurements = geometry.measurements || {};
+
+                      const productFields = (fieldSets[shape] || fieldSets.cuboid || [])
+                        .map(([key, label]) => ({
+                          label,
+                          value: ["length", "width", "height"].includes(key)
+                            ? geometry[key] ?? measurements[key]
+                            : measurements[key] ?? geometry[key],
+                        }))
+                        .filter((item) => item.value !== undefined && item.value !== null && item.value !== "");
+
+                      const customMeasurements = Array.isArray(measurements.customMeasurements)
+                        ? measurements.customMeasurements.filter((item) => item.name && item.value !== undefined && item.value !== null && item.value !== "")
+                        : [];
+
+                      const components = Array.isArray(geometry.components) ? geometry.components : [];
+
+                      const technicalFields = [
+                        ["tolerances", "Dimensional tolerances"],
+                        ["surfaceFinish", "Surface finish"],
+                        ["standards", "Applicable standards"],
+                        ["certifications", "Required certifications"],
+                        ["additionalRequirements", "Additional requirements"],
+                      ].filter(([key]) => technical[key]?.trim());
+
+                      const hasGeometry = Boolean(
+                        shape || productFields.length || customMeasurements.length || components.length
+                      );
+                      const hasTechnical = technicalFields.length > 0;
+
+                      return (
+                        <section className="mt-5 rounded-xl border border-slate-800 bg-slate-900/70 p-4 sm:p-5">
+                          <div className="mb-4">
+                            <h4 className="text-sm font-semibold text-slate-200">
+                              Product Geometry & Dimensions
+                            </h4>
+                            <p className="mt-1 text-xs leading-5 text-slate-500">
+                              Product shape, verified measurements and manufacturing quality requirements.
+                            </p>
+                          </div>
+
+                          {!hasGeometry && !hasTechnical ? (
+                            <p className="text-sm text-slate-400">
+                              Geometry and dimensional requirements were not specified for this RFQ.
+                            </p>
+                          ) : (
+                            <>
+                              {hasGeometry && (
+                                <div className="space-y-4">
+                                  {shape && (
+                                    <div>
+                                      <p className="text-xs font-medium text-slate-500">Product shape</p>
+                                      <p className="mt-1 text-sm text-slate-200">
+                                        {shapeLabels[shape] || shape}
+                                      </p>
+                                    </div>
+                                  )}
+
+                                  {productFields.length > 0 && (
+                                    <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                                      {productFields.map((item) => (
+                                        <div key={item.label}>
+                                          <p className="text-xs font-medium text-slate-500">{item.label}</p>
+                                          <p className="mt-1 text-slate-200">
+                                            {item.value} {unit}
+                                          </p>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+
+                                  {Array.isArray(measurements.sections) && measurements.sections.length > 0 && (
+                                    <div>
+                                      <p className="mb-2 text-xs font-medium text-slate-500">Stepped-cylinder sections</p>
+                                      <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                                        {measurements.sections.map((section, index) => (
+                                          <div key={index} className="rounded-lg border border-slate-700 bg-slate-950/70 p-3">
+                                            <p className="text-xs text-slate-500">Section {index + 1}</p>
+                                            <p className="mt-1 text-slate-200">
+                                              Diameter: {section.diameter} {unit}
+                                            </p>
+                                            <p className="mt-1 text-slate-200">
+                                              Length: {section.length} {unit}
+                                            </p>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {customMeasurements.length > 0 && (
+                                    <div>
+                                      <p className="mb-2 text-xs font-medium text-slate-500">Custom measurements</p>
+                                      <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                                        {customMeasurements.map((item, index) => (
+                                          <div key={index}>
+                                            <p className="text-xs text-slate-500">{item.name}</p>
+                                            <p className="mt-1 text-slate-200">
+                                              {item.value} {item.unit || unit}
+                                            </p>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  {components.length > 0 && (
+                                    <div className="space-y-3">
+                                      <p className="text-xs font-medium text-slate-500">Product components</p>
+                                      {components.map((component, index) => {
+                                        const componentFields = (fieldSets[component.shape] || [])
+                                          .map(([key, label]) => ({
+                                            label,
+                                            value: component.measurements?.[key],
+                                          }))
+                                          .filter((item) => item.value !== undefined && item.value !== null && item.value !== "");
+
+                                        const componentCustom = Array.isArray(component.measurements?.customMeasurements)
+                                          ? component.measurements.customMeasurements.filter(
+                                              (item) => item.name && item.value !== undefined && item.value !== null && item.value !== ""
+                                            )
+                                          : [];
+
+                                        return (
+                                          <div key={index} className="rounded-lg border border-slate-700 bg-slate-950/70 p-3">
+                                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                              <p className="text-sm font-semibold text-slate-200">
+                                                {component.name || "Component " + (index + 1)}
+                                              </p>
+                                              <p className="text-xs text-slate-400">
+                                                Quantity: {component.quantity ?? 1}
+                                              </p>
+                                            </div>
+
+                                            <p className="mt-1 text-xs text-slate-400">
+                                              Shape: {shapeLabels[component.shape] || component.shape || "Not specified"}
+                                              {" · "}Unit: {component.unit || unit}
+                                            </p>
+
+                                            {componentFields.length > 0 && (
+                                              <div className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                                                {componentFields.map((item) => (
+                                                  <div key={item.label}>
+                                                    <p className="text-xs text-slate-500">{item.label}</p>
+                                                    <p className="mt-1 text-slate-200">
+                                                      {item.value} {component.unit || unit}
+                                                    </p>
+                                                  </div>
+                                                ))}
+                                              </div>
+                                            )}
+
+                                            {Array.isArray(component.measurements?.sections) && component.measurements.sections.length > 0 && (
+                                              <div className="mt-3">
+                                                <p className="mb-2 text-xs font-medium text-slate-500">Stepped-cylinder sections</p>
+                                                <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                                                  {component.measurements.sections.map((section, sectionIndex) => (
+                                                    <div key={sectionIndex} className="rounded-lg border border-slate-700 bg-slate-950/70 p-3">
+                                                      <p className="text-xs text-slate-500">Section {sectionIndex + 1}</p>
+                                                      <p className="mt-1 text-slate-200">
+                                                        Diameter: {section.diameter} {component.unit || unit}
+                                                      </p>
+                                                      <p className="mt-1 text-slate-200">
+                                                        Length: {section.length} {component.unit || unit}
+                                                      </p>
+                                                    </div>
+                                                  ))}
+                                                </div>
+                                              </div>
+                                            )}
+
+                                            {componentCustom.length > 0 && (
+                                              <div className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                                                {componentCustom.map((item, customIndex) => (
+                                                  <div key={customIndex}>
+                                                    <p className="text-xs text-slate-500">{item.name}</p>
+                                                    <p className="mt-1 text-slate-200">
+                                                      {item.value} {item.unit || component.unit || unit}
+                                                    </p>
+                                                  </div>
+                                                ))}
+                                              </div>
+                                            )}
+
+                                            {component.technicalRequirements?.trim() && (
+                                              <p className="mt-3 whitespace-pre-wrap break-words text-sm text-slate-300">
+                                                {component.technicalRequirements}
+                                              </p>
+                                            )}
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+
+                              {hasTechnical && (
+                                <div className="mt-4 border-t border-slate-800 pt-4">
+                                  <p className="mb-3 text-xs font-medium text-slate-500">
+                                    Technical & Quality Requirements
+                                  </p>
+                                  <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                                    {technicalFields.map(([key, label]) => (
+                                      <div key={key}>
+                                        <p className="text-xs font-medium text-slate-500">{label}</p>
+                                        <p className="mt-1 whitespace-pre-wrap break-words text-slate-200">
+                                          {technical[key]}
+                                        </p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </section>
+                      );
+                    })()}
+
                     {rfq.isAwarded && (
                       <div className="mt-5 rounded-lg border border-slate-700 bg-slate-900 p-4">
                         <p className="text-sm font-semibold text-slate-200">

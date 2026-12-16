@@ -46,13 +46,13 @@ export default function CustomerLoginPage() {
         background: "#111d30",
         border: "1px solid #263750",
         borderRadius: 14,
-        padding: 32,
+        padding: 24,
       }}>
         <Link href="/" style={{ color: "#8da9ca", textDecoration: "none" }}>
           ← Back to Home
         </Link>
 
-        <h1 style={{ marginTop: 28 }}>Welcome Back</h1>
+        <h1 style={{ marginTop: 16 }}>Welcome Back</h1>
         <p style={{ color: "#a7b5c9" }}>
           Sign in to access your manufacturing workspace.
         </p>
@@ -64,7 +64,7 @@ export default function CustomerLoginPage() {
         )}
 
         <form onSubmit={handleLogin}>
-          <label style={{ display: "block", marginTop: 22 }}>
+          <label style={{ display: "block", marginTop: 14 }}>
             Email Address
             <input
               type="email"
@@ -76,7 +76,7 @@ export default function CustomerLoginPage() {
             />
           </label>
 
-          <label style={{ display: "block", marginTop: 18 }}>
+          <label style={{ display: "block", marginTop: 12 }}>
             Password
             <input
               type="password"
@@ -88,7 +88,7 @@ export default function CustomerLoginPage() {
             />
           </label>
 
-          <div style={{ textAlign: "right", marginTop: 8 }}>
+          <div style={{ textAlign: "right", marginTop: 6 }}>
             <Link href="/forgot-password" style={{ color: "#73b7ff", fontSize: 13 }}>
               Forgot password?
             </Link>
@@ -99,7 +99,7 @@ export default function CustomerLoginPage() {
           </button>
         </form>
 
-        <p style={{ color: "#a7b5c9", marginTop: 24 }}>
+        <p style={{ color: "#a7b5c9", marginTop: 16 }}>
           Don&apos;t have an account?{" "}
           <Link href="/register" style={{ color: "#73b7ff" }}>
             Create an account
@@ -114,8 +114,8 @@ const inputStyle = {
   display: "block",
   width: "100%",
   boxSizing: "border-box",
-  marginTop: 8,
-  padding: 13,
+  marginTop: 6,
+  padding: 10,
   borderRadius: 7,
   border: "1px solid #344760",
   background: "#081321",
@@ -124,7 +124,7 @@ const inputStyle = {
 
 const buttonStyle = {
   width: "100%",
-  marginTop: 25,
+  marginTop: 18,
   padding: 14,
   border: "none",
   borderRadius: 7,

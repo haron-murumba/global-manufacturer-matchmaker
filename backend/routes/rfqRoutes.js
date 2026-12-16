@@ -46,7 +46,7 @@ const toSupplierQuotationResponse = (quotation) => {
 
 const populateRFQ = (query) =>
   query
-    .populate("project", "productName quantity material process")
+    .populate("project", "productName quantity material process dimensions technicalRequirements")
     .populate(
       "quotations.manufacturer",
       "companyName country city"
@@ -302,6 +302,8 @@ router.post("/", adminAuth, async (req, res) => {
       quantity: qty,
       material: project.material,
       process: project.process,
+      projectDimensionsSnapshot: project.dimensions || null,
+      projectTechnicalRequirementsSnapshot: project.technicalRequirements || null,
       intendedUse: project.intendedUse || "",
       materialGrade: project.materialGrade || "",
       packagingRequirements: project.packagingRequirements || "",
@@ -554,6 +556,8 @@ router.post("/customer", customerAuth, async (req, res) => {
       currency: rfqCurrency,
       material: project.material,
       process: project.process,
+      projectDimensionsSnapshot: project.dimensions || null,
+      projectTechnicalRequirementsSnapshot: project.technicalRequirements || null,
       intendedUse: project.intendedUse || "",
       materialGrade: project.materialGrade || "",
       packagingRequirements: project.packagingRequirements || "",
@@ -684,7 +688,7 @@ router.get('/supplier/my-rfqs', manufacturerAuth, async (req, res) => {
     const rfqs = await RFQ.find({
       'quotations.manufacturer': manufacturerId,
     })
-      .populate('project', 'productName')
+      .populate('project', 'productName dimensions technicalRequirements')
       .populate('quotations.manufacturer', 'companyName country city')
       .sort({ createdAt: -1 });
 
@@ -727,6 +731,12 @@ router.get('/supplier/my-rfqs', manufacturerAuth, async (req, res) => {
             ? "Selected"
             : "Not Selected",
         project: rfq.project,
+        projectDimensions:
+          rfq.projectDimensionsSnapshot || rfq.project?.dimensions || null,
+        projectTechnicalRequirements:
+          rfq.projectTechnicalRequirementsSnapshot ||
+          rfq.project?.technicalRequirements ||
+          null,
         quotation: toSupplierQuotationResponse(quotation),
       };
     });

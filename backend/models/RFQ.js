@@ -115,6 +115,16 @@ const rfqSchema = new mongoose.Schema(
     material: String,
     process: String,
 
+    // Project specifications captured when this RFQ is created.
+    projectDimensionsSnapshot: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+    projectTechnicalRequirementsSnapshot: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+
     // Product requirements copied from the confirmed customer project.
     intendedUse: {
       type: String,

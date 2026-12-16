@@ -472,8 +472,9 @@ export default function ManufacturersPage() {
 
         .manufacturer-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 18px;
+  align-items: stretch;
 }
 
         .manufacturer-card {
@@ -516,7 +517,23 @@ export default function ManufacturersPage() {
             flex-direction: column;
           }
         }
-                `}</style>
+
+        .manufacturer-field input:focus-visible,
+        .manufacturer-field select:focus-visible,
+        .manufacturer-field textarea:focus-visible,
+        .manufacturer-category-option:focus-within,
+        .supplier-registration-page button:focus-visible {
+          outline: 2px solid #93c5fd;
+          outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .manufacturer-category-option {
+            transition: none;
+          }
+        }
+
+        `}</style>
               </main>
             );
           }
