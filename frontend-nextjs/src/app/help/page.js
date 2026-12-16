@@ -96,6 +96,63 @@ export default function HelpPage() {
           </div>
         </section>
 
+        <section className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <span className={styles.eyebrow}>SUPPLIER GUIDE</span>
+            <h2>Becoming a manufacturing partner</h2>
+            <p>
+              Follow these steps to apply, manage sourcing invitations and
+              respond to customer requests.
+            </p>
+          </div>
+
+          <div className={styles.grid}>
+            <article className={styles.topic}>
+              <span className={styles.number}>01</span>
+              <h3>Apply as a manufacturer</h3>
+              <p>
+                Submit your company details, manufacturing processes,
+                materials, capabilities, product categories and supporting
+                documents for review.
+              </p>
+              <Link href="/manufacturers">Apply as a supplier</Link>
+            </article>
+
+            <article className={styles.topic}>
+              <span className={styles.number}>02</span>
+              <h3>Activate your account</h3>
+              <p>
+                Complete the account activation process using the activation
+                instructions provided to you. Once activated, proceed to
+                supplier login.
+              </p>
+              <Link href="/supplier/activate">Open account activation</Link>
+            </article>
+
+            <article className={styles.topic}>
+              <span className={styles.number}>03</span>
+              <h3>Review RFQ invitations</h3>
+              <p>
+                Sign in to your supplier workspace to review assigned requests,
+                product requirements, quantities, materials, processes and
+                delivery expectations.
+              </p>
+              <Link href="/supplier/login">Supplier login</Link>
+            </article>
+
+            <article className={styles.topic}>
+              <span className={styles.number}>04</span>
+              <h3>Submit and track quotations</h3>
+              <p>
+                Respond with your unit price, currency, lead time and payment
+                terms, or decline an invitation. Track notifications and
+                quotation outcomes in your workspace.
+              </p>
+              <Link href="/supplier/login">Open supplier workspace</Link>
+            </article>
+          </div>
+        </section>
+
         <section className={styles.notice}>
           <div>
             <span className={styles.eyebrow}>IMPORTANT</span>
