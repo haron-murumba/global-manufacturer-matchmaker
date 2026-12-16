@@ -16,7 +16,7 @@ const PRODUCT_CATEGORIES = [
 ];
 
 import {
-  getMyProjects,
+  getCustomerProject,
   updateCustomerProject,
   confirmCustomerSpecifications,
 } from "@/lib/api";
@@ -117,10 +117,8 @@ export default function SpecificationReviewPage() {
       }
 
       try {
-        const result = await getMyProjects(token);
-        const record = (result.projects || []).find(
-          (item) => item._id === projectId
-        );
+        const result = await getCustomerProject(projectId, token);
+        const record = result.project;
 
         if (!record) {
           router.replace("/projects");

@@ -616,6 +616,44 @@ router.get('/mine', customerAuth, async (req, res) => {
   }
 });
 
+// GET: Retrieve one project belonging to the logged-in customer.
+router.get('/mine/:id', customerAuth, async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!/^[0-9a-fA-F]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid project ID.',
+      });
+    }
+
+    const project = await Project.findOne({
+      _id: id,
+      customer: req.customer.customerId,
+    });
+
+    if (!project) {
+      return res.status(404).json({
+        success: false,
+        message: 'Your project was not found.',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      project,
+    });
+  } catch (error) {
+    console.error('Failed to retrieve customer project:', error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve your project.',
+    });
+  }
+});
+
 // POST: Create a project for the logged-in customer.
 router.post('/mine', customerAuth, upload.single('cadFile'), async (req, res) => {
   let uploadedFile = null;

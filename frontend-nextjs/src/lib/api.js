@@ -337,6 +337,13 @@ export const getCustomerProfile = (token) =>
   });
 
 // Customer projects
+export const getCustomerProject = (id, token) =>
+  apiRequest(`/api/projects/mine/${id}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
 export const getMyProjects = (token) =>
   apiRequest("/api/projects/mine", {
     timeoutMs: 20000,
