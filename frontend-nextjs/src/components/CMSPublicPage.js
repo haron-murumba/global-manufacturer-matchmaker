@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "./CMSPublicPage.module.css";
+import ContactForm from "./ContactForm";
 import { getPublicHomepageContent } from "@/lib/api";
 
 function safeHref(value) {
@@ -289,6 +290,7 @@ export default async function CMSPublicPage({ content, slug }) {
             <PageSection section={section} index={index} key={`${slug}-${index}`} />
           ))}
         </div>
+        {slug === "contact-us" && <ContactForm />}
       </article>
 
       <footer className={styles.footer}>

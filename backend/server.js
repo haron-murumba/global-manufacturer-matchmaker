@@ -38,6 +38,7 @@ const rfqRoutes = require('./routes/rfqRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const customerRoutes = require('./routes/customerRoutes');
 const customerNotificationRoutes = require('./routes/customerNotificationRoutes');
+const contactRoutes = require('./routes/contactRoutes');
 
 app.use('/api/projects', projectRoutes);
 app.use('/api/manufacturers', manufacturerRoutes);
@@ -49,6 +50,7 @@ app.use('/api/rfqs', rfqRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/customers', customerRoutes);
 app.use('/api/customer/notifications', customerNotificationRoutes);
+app.use('/api/contact', contactRoutes);
 
 app.get('/', (req, res) => {
   res.json({
