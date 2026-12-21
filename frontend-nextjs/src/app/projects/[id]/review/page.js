@@ -1005,7 +1005,7 @@ export default function SpecificationReviewPage() {
                     {component.shape === "stepped-cylinder" && (
                       <div style={{ display: "grid", gap: 12 }}>
                         <p style={{ color: "#cbd5e1", fontSize: 13, margin: 0 }}>
-                          Add this component's cylindrical sections in axial order.
+                          Add this component&apos;s cylindrical sections in axial order.
                           Maximum 20 sections.
                         </p>
                         {(component.measurements?.sections || []).map((section, sectionIndex) => (

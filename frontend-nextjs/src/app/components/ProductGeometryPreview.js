@@ -253,14 +253,15 @@ function PreviewObject({ geometry, scale = 1, position = [0, 0, 0] }) {
   const scaled = geometry.values.map((value) => value * scale);
 
   if (geometry.type === "steppedCylinder") {
-    let cursor = -scaled[1] / 2;
-
     return (
       <group>
         {geometry.sections.map((section, index) => {
           const sectionLength = section.length * scale;
-          const centreY = cursor + sectionLength / 2;
-          cursor += sectionLength;
+          const precedingLength = geometry.sections
+            .slice(0, index)
+            .reduce((total, item) => total + item.length * scale, 0);
+          const centreY =
+            -scaled[1] / 2 + precedingLength + sectionLength / 2;
 
           return (
             <mesh

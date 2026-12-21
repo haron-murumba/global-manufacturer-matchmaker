@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   adminLogin,
   getPendingManufacturers,
@@ -303,9 +304,9 @@ try {
         color: "#e5e7eb",
       }}
     >
-      <a href="/dashboard" style={{ color: "#70a8ff", textDecoration: "none" }}>
+      <Link href="/dashboard" style={{ color: "#70a8ff", textDecoration: "none" }}>
         ← Back to Dashboard
-      </a>
+      </Link>
 
       <div style={{ margin: "25px 0" }}>
         <p style={{ color: "#4389ff", fontSize: "12px", letterSpacing: "2px" }}>
@@ -364,12 +365,12 @@ try {
             This token expires in 30 minutes and can only be used once.
           </p>
 
-          <a
+          <Link
             href="/supplier/activate"
             style={{ color: "#70a8ff" }}
           >
             Supplier activation page
-          </a>
+          </Link>
         </section>
       )}
 
@@ -413,6 +414,69 @@ try {
         </form>
       ) : (
         <>
+          <section
+            style={{
+              background: "#111d30",
+              border: "1px solid #263b59",
+              borderRadius: 12,
+              padding: 22,
+              marginBottom: 24,
+            }}
+          >
+            <p style={{ color: "#4389ff", fontSize: 12, letterSpacing: 1.5 }}>
+              WEBSITE CONTENT
+            </p>
+            <h2>Website Content Management</h2>
+            <p style={{ color: "#91a0b7" }}>
+              Manage homepage text, navigation, calls to action and published
+              website content.
+            </p>
+            <Link
+              href="/admin/homepage"
+              style={{
+                display: "inline-block",
+                background: "#2563eb",
+                color: "#ffffff",
+                padding: "11px 17px",
+                borderRadius: 7,
+                textDecoration: "none",
+                fontWeight: 600,
+              }}
+            >
+              Manage Homepage Content →
+            </Link>
+            <Link
+              href="/admin/pages"
+              style={{
+                display: "inline-block",
+                background: "#147d64",
+                color: "#ffffff",
+                padding: "11px 17px",
+                borderRadius: 7,
+                textDecoration: "none",
+                fontWeight: 600,
+                marginLeft: 10,
+              }}
+            >
+              Manage All Website Pages →
+            </Link>
+            <Link
+              href="/admin/blog"
+              style={{
+                display: "inline-block",
+                background: "#2563eb",
+                color: "#ffffff",
+                padding: "11px 17px",
+                borderRadius: 7,
+                textDecoration: "none",
+                fontWeight: 600,
+                marginLeft: 10,
+              }}
+            >
+              Manage Blog & Insights →
+            </Link>
+          </section>
+
           <div
             style={{
               display: "flex",

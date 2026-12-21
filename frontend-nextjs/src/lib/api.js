@@ -443,3 +443,130 @@ export const markAllCustomerNotificationsRead = (token) =>
       Authorization: `Bearer ${token}`,
     },
   });
+
+// Homepage CMS
+export const getPublicHomepageContent = () =>
+  apiRequest("/api/cms/homepage");
+
+export const getAdminHomepageContent = (token) =>
+  apiRequest("/api/cms/admin/homepage", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+export const saveAdminHomepageDraft = (content, token) =>
+  apiRequest("/api/cms/admin/homepage/draft", {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ content }),
+  });
+
+export const publishAdminHomepageContent = (token) =>
+  apiRequest("/api/cms/admin/homepage/publish", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({}),
+  });
+
+
+// Reusable CMS Page Manager
+export const getAdminPages = (token) =>
+  apiRequest("/api/cms/admin/pages", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+export const deleteAdminPage = (slug, token) =>
+  apiRequest(`/api/cms/admin/pages/${encodeURIComponent(slug)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+export const getAdminPageDraft = (slug, token) =>
+  apiRequest(`/api/cms/admin/pages/${encodeURIComponent(slug)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+export const createAdminPageDraft = (slug, content, token) =>
+  apiRequest("/api/cms/admin/pages", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ slug, content }),
+  });
+
+export const saveAdminPageDraft = (slug, content, token) =>
+  apiRequest(`/api/cms/admin/pages/${encodeURIComponent(slug)}/draft`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ content }),
+  });
+
+export const publishAdminPage = (slug, token) =>
+  apiRequest(`/api/cms/admin/pages/${encodeURIComponent(slug)}/publish`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({}),
+  });
+
+export const unpublishAdminPage = (slug, token) =>
+  apiRequest(`/api/cms/admin/pages/${encodeURIComponent(slug)}/unpublish`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({}),
+  });
+
+
+// Blog / Insights CMS
+export const getPublicBlogPosts = () =>
+  apiRequest("/api/blog/posts");
+
+export const getPublicBlogPost = (slug) =>
+  apiRequest(`/api/blog/posts/${encodeURIComponent(slug)}`);
+
+export const getAdminBlogPosts = (token) =>
+  apiRequest("/api/blog/admin/posts", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+export const getAdminBlogPost = (id, token) =>
+  apiRequest(`/api/blog/admin/posts/${encodeURIComponent(id)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+export const createAdminBlogPost = (slug, content, token) =>
+  apiRequest("/api/blog/admin/posts", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ slug, content }),
+  });
+
+export const saveAdminBlogDraft = (id, slug, content, token) =>
+  apiRequest(`/api/blog/admin/posts/${encodeURIComponent(id)}/draft`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ slug, content }),
+  });
+
+export const publishAdminBlogPost = (id, token) =>
+  apiRequest(`/api/blog/admin/posts/${encodeURIComponent(id)}/publish`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({}),
+  });
+
+export const unpublishAdminBlogPost = (id, token) =>
+  apiRequest(`/api/blog/admin/posts/${encodeURIComponent(id)}/unpublish`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({}),
+  });
+
+export const deleteAdminBlogPost = (id, token) =>
+  apiRequest(`/api/blog/admin/posts/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
