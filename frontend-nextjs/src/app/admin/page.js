@@ -11,6 +11,7 @@ import {
   generateManufacturerActivationToken,
   getManufacturersAwaitingActivation,
   getProjects,
+  deleteProject,
   getManufacturers,
   getRFQs,
   reviewManufacturerCapabilityEvidence,
@@ -26,6 +27,7 @@ export default function AdminPage() {
   const [documentLinks, setDocumentLinks] = useState({});
 
   const [projects, setProjects] = useState([]);
+  const [deletingProjectId, setDeletingProjectId] = useState("");
   const [verifiedManufacturers, setVerifiedManufacturers] = useState([]);
   const [rfqs, setRfqs] = useState([]);
 
@@ -112,6 +114,37 @@ try {
       setError(err.message || "Login failed.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleDeleteProject(project) {
+    const confirmed = window.confirm(
+      `Permanently delete "${project.productName}"?\n\n` +
+      "This will also delete all RFQs associated with this project. " +
+      "Customer and manufacturer accounts will NOT be deleted. " +
+      "This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    setDeletingProjectId(project._id);
+    setError("");
+    setMessage("");
+
+    try {
+      const result = await deleteProject(project._id, token);
+
+      setMessage(
+        result.cleanupWarning
+          ? `${result.message} Warning: ${result.cleanupWarning}`
+          : `${result.message} Associated RFQs deleted: ${result.deletedRFQs || 0}.`
+      );
+
+      await loadPending(token);
+    } catch (err) {
+      setError(err.message || "Could not delete this project.");
+    } finally {
+      setDeletingProjectId("");
     }
   }
 
@@ -568,6 +601,82 @@ try {
             ))}
           </section>
 
+
+          <section style={{ ...panelStyle, marginTop: 10 }}>
+            <h2 style={{ marginTop: 0 }}>
+              Project Management ({projects.length})
+            </h2>
+            <p style={{ color: "#aab8ca" }}>
+              Review customer projects and remove unwanted or test projects.
+              Deleting a project also removes its associated RFQs, but does not
+              delete customer or manufacturer accounts.
+            </p>
+
+            {projects.length === 0 ? (
+              <p style={{ color: "#aab8ca" }}>
+                No projects are currently registered.
+              </p>
+            ) : (
+              projects.map((project) => (
+                <article
+                  key={project._id}
+                  style={{
+                    background: "#0c1728",
+                    border: "1px solid #34445c",
+                    borderRadius: 8,
+                    padding: 16,
+                    marginTop: 12,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "flex-start",
+                      gap: 14,
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <h3 style={{ margin: "0 0 8px" }}>
+                        {project.productName || "Unnamed project"}
+                      </h3>
+                      <p style={{ color: "#aab8ca", margin: "5px 0" }}>
+                        Category: {project.productCategory || "Not specified"}
+                      </p>
+                      <p style={{ color: "#aab8ca", margin: "5px 0" }}>
+                        Status: {project.status || "Not specified"}
+                      </p>
+                      <p style={{ color: "#aab8ca", margin: "5px 0" }}>
+                        Created: {project.createdAt
+                          ? new Date(project.createdAt).toLocaleDateString()
+                          : "Date unavailable"}
+                      </p>
+                      <p style={{ color: "#71839d", fontSize: 12, margin: "5px 0" }}>
+                        Project ID: {project._id}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteProject(project)}
+                      disabled={loading || Boolean(deletingProjectId)}
+                      style={{
+                        ...buttonStyle,
+                        background: "#a83240",
+                        opacity: deletingProjectId === project._id ? 0.7 : 1,
+                        cursor: loading || deletingProjectId ? "not-allowed" : "pointer",
+                      }}
+                    >
+                      {deletingProjectId === project._id
+                        ? "Deleting..."
+                        : "Delete Project"}
+                    </button>
+                  </div>
+                </article>
+              ))
+            )}
+          </section>
 
           {loading && <p>Loading manufacturers...</p>}
 

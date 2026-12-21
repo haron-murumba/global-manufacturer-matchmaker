@@ -1399,7 +1399,7 @@ router.delete('/mine/:id', customerAuth, async (req, res) => {
   }
 });
 
-// DELETE: Remove a project only when no RFQ references it.
+// DELETE: Administrator removes a project and its associated RFQs.
 router.delete('/:id', adminAuth, async (req, res) => {
   try {
     const { id } = req.params;
@@ -1411,6 +1411,7 @@ router.delete('/:id', adminAuth, async (req, res) => {
       });
     }
 
+    // Confirm the project exists before removing its associated records.
     const project = await Project.findById(id);
 
     if (!project) {
@@ -1420,26 +1421,26 @@ router.delete('/:id', adminAuth, async (req, res) => {
       });
     }
 
-    const linkedRFQ = await RFQ.exists({ project: project._id });
+    // Remove associated RFQs first. If this fails, the project remains intact.
+    const rfqResult = await RFQ.deleteMany({
+      project: project._id,
+    });
+    const deletedRFQs = rfqResult.deletedCount || 0;
 
-    if (linkedRFQ) {
-      return res.status(409).json({
-        success: false,
-        message: 'This project cannot be deleted because it is linked to one or more RFQs.',
-      });
-    }
-
-    // Delete the database record first. Keep the CAD asset if this fails.
-    const deletedProject = await Project.findByIdAndDelete(id);
+    // Delete only the selected project after RFQ cleanup succeeds.
+    const deletedProject = await Project.findByIdAndDelete(project._id);
 
     if (!deletedProject) {
-      return res.status(404).json({
+      return res.status(500).json({
         success: false,
-        message: 'Project not found.',
+        message: 'RFQs were removed, but the project could not be deleted. Please review the project.',
+        deletedRFQs,
       });
     }
 
-    // Clean up the private CAD asset after the database deletion succeeds.
+    const cleanupWarnings = [];
+
+    // Remove the private CAD asset only after the project deletion succeeds.
     if (deletedProject.cadFile?.publicId) {
       try {
         const result = await cloudinary.uploader.destroy(
@@ -1456,15 +1457,21 @@ router.delete('/:id', adminAuth, async (req, res) => {
             deletedProject.cadFile.publicId,
             result
           );
+          cleanupWarnings.push('The CAD file may still remain in file storage.');
         }
       } catch (cleanupError) {
         console.error('Admin CAD cleanup failed:', cleanupError.message);
+        cleanupWarnings.push('The CAD file could not be removed from file storage.');
       }
     }
 
     return res.status(200).json({
       success: true,
-      message: 'Project and associated CAD file deleted successfully.',
+      message: 'Project deleted successfully.',
+      deletedRFQs,
+      cleanupWarning: cleanupWarnings.length
+        ? cleanupWarnings.join(' ')
+        : null,
     });
   } catch (error) {
     console.error('Project deletion failed:', error.message);
@@ -1475,7 +1482,6 @@ router.delete('/:id', adminAuth, async (req, res) => {
     });
   }
 });
-
 
 // GET: Generate a secure CAD download link for a customer's own project.
 router.get('/mine/:id/cad-file', customerAuth, async (req, res) => {
