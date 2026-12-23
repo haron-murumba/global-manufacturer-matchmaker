@@ -290,7 +290,13 @@ export default async function CMSPublicPage({ content, slug }) {
             <PageSection section={section} index={index} key={`${slug}-${index}`} />
           ))}
         </div>
-        {slug === "contact-us" && <ContactForm />}
+        {[
+          "contact-us",
+          "careers",
+          "clients-partners",
+          "feedback",
+          "it-support",
+        ].includes(slug) && <ContactForm slug={slug} />}
       </article>
 
       <footer className={styles.footer}>
